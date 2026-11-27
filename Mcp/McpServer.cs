@@ -999,12 +999,12 @@ namespace SnipSnip
                 path = Path.Combine(LoadProject(spec).Dir, "meta.json");
             else path = Path.GetFullPath(spec);
 
-            if (Mutex.TryOpenExisting(App.MutexName, out var m))
+            if (Mutex.TryOpenExisting(AppInfo.MutexName, out var m))
             {
                 m.Dispose();
                 Directory.CreateDirectory(AppSettings.DataDir);
                 File.WriteAllText(App.PendingOpenFile, path);
-                EventWaitHandle.OpenExisting(App.SignalName).Set();
+                EventWaitHandle.OpenExisting(AppInfo.SignalName).Set();
             }
             else
             {

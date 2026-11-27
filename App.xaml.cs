@@ -13,8 +13,6 @@ namespace SnipSnip
 {
     public partial class App : Application
     {
-        internal const string MutexName = "SnipSnip.SingleInstance.v1";
-        internal const string SignalName = "SnipSnip.Signal.v1";
 
         public static AppSettings Settings { get; private set; } = new();
         public static App Instance => (App)Current;
@@ -135,7 +133,7 @@ namespace SnipSnip
                 return;
             }
 
-            mutex = new Mutex(true, MutexName, out bool created);
+            mutex = new Mutex(true, AppInfo.MutexName, out bool created);
             if (!created)
             {
                 // Läuft schon -> der laufenden Instanz eine Datei zum Öffnen übergeben oder eine Aufnahme starten lassen.
@@ -146,14 +144,14 @@ namespace SnipSnip
                         Directory.CreateDirectory(AppSettings.DataDir);
                         File.WriteAllText(PendingOpenFile, Path.GetFullPath(fileArg));
                     }
-                    EventWaitHandle.OpenExisting(SignalName).Set();
+                    EventWaitHandle.OpenExisting(AppInfo.SignalName).Set();
                 }
                 catch { }
                 Shutdown();
                 return;
             }
 
-            signal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName);
+            signal = new EventWaitHandle(false, EventResetMode.AutoReset, AppInfo.SignalName);
             new Thread(() =>
             {
                 while (signal.WaitOne() && !exiting)
@@ -162,9 +160,16 @@ namespace SnipSnip
 
             DispatcherUnhandledException += (_, a) =>
             {
-                MessageBox.Show(a.Exception.Message, "SnipSnip – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
                 a.Handled = true;
+                if (AppInfo.IsTestMode) { TestMode.LogCrash("Dispatcher", a.Exception); return; }
+                MessageBox.Show(a.Exception.Message, "SnipSnip – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
             };
+            if (AppInfo.IsTestMode)
+            {
+                AppDomain.CurrentDomain.UnhandledException += (_, a) =>
+                    TestMode.LogCrash("AppDomain", a.ExceptionObject as Exception ?? new Exception(a.ExceptionObject?.ToString()));
+                TaskScheduler.UnobservedTaskException += (_, a) => { TestMode.LogCrash("Task", a.Exception); a.SetObserved(); };
+            }
 
             Settings = AppSettings.Load();
             SetupTray();
@@ -177,6 +182,7 @@ namespace SnipSnip
             hotkey = new HotkeyManager();
             hotkey.Pressed += () => StartCapture();
             bool ok = RegisterHotkey();
+            TestMode.SignalReady(ok);
 
             if (fileArg != null)
                 OpenPath(Path.GetFullPath(fileArg));
