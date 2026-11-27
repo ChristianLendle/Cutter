@@ -657,23 +657,25 @@ namespace SnipSnip
             projectsWindow.Activate();
         }
 
-        /// <summary>.snipsnip-Dateien für den aktuellen Benutzer mit SnipSnip verknüpfen (ohne Administratorrechte).</summary>
+        /// <summary>.snipsnip-Dateien für den aktuellen Benutzer verknüpfen (ohne Administratorrechte). Im Testmodus nie.</summary>
         static void RegisterFileType()
         {
+            if (AppInfo.IsTestMode) return;
             try
             {
                 string? exe = Environment.ProcessPath;
                 if (exe == null || exe.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return;
+                string progId = $"{AppInfo.Name}.Project";
                 string command = $"\"{exe}\" \"%1\"";
-                using var cmdKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project\shell\open\command");
+                using var cmdKey = UserRegistry.Create($@"Software\Classes\{progId}\shell\open\command");
                 if (cmdKey.GetValue("") as string == command) return;
                 cmdKey.SetValue("", command);
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project"))
-                    k.SetValue("", "SnipSnip-Projekt");
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project\DefaultIcon"))
+                using (var k = UserRegistry.Create($@"Software\Classes\{progId}"))
+                    k.SetValue("", $"{AppInfo.Name}-Projekt");
+                using (var k = UserRegistry.Create($@"Software\Classes\{progId}\DefaultIcon"))
                     k.SetValue("", $"\"{exe}\",0");
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ProjectArchive.Extension))
-                    k.SetValue("", "SnipSnip.Project");
+                using (var k = UserRegistry.Create(@"Software\Classes\" + ProjectArchive.Extension))
+                    k.SetValue("", progId);
                 SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
             }
             catch { /* nicht kritisch */ }
