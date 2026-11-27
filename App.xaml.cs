@@ -14,7 +14,7 @@ namespace SnipSnip
     public partial class App : Application
     {
 
-        public static AppSettings Settings { get; private set; } = new();
+        public static AppSettings Settings { get; internal set; } = new();
         public static App Instance => (App)Current;
 
         Mutex? mutex;

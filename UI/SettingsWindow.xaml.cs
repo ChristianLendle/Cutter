@@ -251,7 +251,8 @@ namespace SnipSnip
 
         void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 
-        void Save_Click(object sender, RoutedEventArgs e)
+        /// <summary>Überträgt alle Eingaben in die Einstellungen (ohne sie anzuwenden).</summary>
+        internal AppSettings CollectSettings()
         {
             s.HotkeyVk = vk;
             s.HotkeyMods = mods;
@@ -289,8 +290,12 @@ namespace SnipSnip
             s.StudioPresets = App.Settings.StudioPresets;
             s.VideoFolder = VideoFolderBox.Text.Trim();
             s.FfmpegPath = App.Settings.FfmpegPath; // kann im Dialog geändert worden sein
+            return s;
+        }
 
-            if (!App.Instance.ApplySettings(s))
+        void Save_Click(object sender, RoutedEventArgs e)
+        {
+            if (!App.Instance.ApplySettings(CollectSettings()))
             {
                 MessageBox.Show(this,
                     $"Das Tastenkürzel „{HotkeyText.Describe(vk, mods)}“ konnte nicht registriert werden – " +
