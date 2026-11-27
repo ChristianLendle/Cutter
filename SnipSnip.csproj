@@ -14,6 +14,8 @@
     <Version>1.6.0</Version>
     <!-- DPI-Einstellungen stehen bewusst im Manifest (WPF-App) -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Testprojekte liegen unter tests/ und dürfen nicht in die App kompiliert werden -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;artifacts/**</DefaultItemExcludes>
     <Product>SnipSnip</Product>
     <Description>Snipping Tool mit Bildschirmvideo, Editor, Zensur, Videoschnitt und Upload</Description>
   </PropertyGroup>
@@ -25,6 +27,10 @@
   <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="SkiaSharp" Version="3.119.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cutter.Tests" />
   </ItemGroup>
 
 </Project>
