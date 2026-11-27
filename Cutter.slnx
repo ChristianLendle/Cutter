@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/tests/">
+    <Project Path="tests/Cutter.E2E/Cutter.E2E.csproj" />
     <Project Path="tests/Cutter.Tests/Cutter.Tests.csproj" />
   </Folder>
   <Project Path="SnipSnip.csproj" />

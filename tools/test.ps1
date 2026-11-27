@@ -11,4 +11,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Build fehlgeschlagen' }
     dotnet test tests/Cutter.Tests/Cutter.Tests.csproj -c $Configuration --no-build --blame-hang-timeout 3m
     if ($LASTEXITCODE -ne 0) { throw 'Unit-/Komponententests fehlgeschlagen' }
+    if ($E2E) {
+        Write-Host 'E2E: Maus und Tastatur werden jetzt ferngesteuert – bitte nicht am Rechner arbeiten.' -ForegroundColor Yellow
+        dotnet test tests/Cutter.E2E/Cutter.E2E.csproj -c $Configuration --no-build --blame-hang-timeout 3m
+        if ($LASTEXITCODE -ne 0) { throw 'E2E-Tests fehlgeschlagen' }
+    }
 } finally { Pop-Location }
