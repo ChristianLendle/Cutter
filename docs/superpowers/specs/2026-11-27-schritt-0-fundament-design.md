@@ -49,8 +49,9 @@ tools/test.ps1               lokales Testskript
 - `Cutter.csproj` erhält `<Compile Remove="tests/**" />` (und entsprechend für `Page`/`None`), weil das SDK
   sonst den Testcode mitkompiliert.
 - `InternalsVisibleTo("Cutter.Tests")` für Zugriff auf interne Klassen.
-- Komponententests brauchen einen STA-Thread mit Dispatcher. Ob `Xunit.StaFact` zur gewählten xUnit-Version
-  passt oder ein kleiner eigener `StaFact`-Helfer nötig ist, wird beim Umsetzen entschieden.
+- Komponententests laufen über einen eigenen kleinen `WpfHost`: ein STA-Thread mit Dispatcher und der echten
+  `App` (Ressourcen aus `App.xaml`), da WPF nur eine Application pro Prozess erlaubt. Kein Zusatzpaket.
+- E2E nutzt `FlaUI.Core` (Tastatur/Maus per `SendInput`, Screenshots); Fenster werden per Win32 (`EnumWindows`) gefunden.
 - Der C#-Namespace `SnipSnip` bleibt in allen Dateien unverändert.
 
 ## 3. Testmodus und Nahtstellen
@@ -90,7 +91,8 @@ Befund: 183 Vorkommen in 61 Dateien, überwiegend Namespace-Deklarationen.
 
 **Bleibt bewusst:**
 - C#-Namespace `SnipSnip`.
-- Projektdatei-Endung `.snipsnip` (vorhandene Studio-Projekte bleiben öffnbar); ProgID-Anzeigename wird „Cutter-Projekt“.
+- Projektdatei-Endung `.snipsnip` (vorhandene Studio-Projekte bleiben öffnbar); sie wird mit der neuen ProgID
+  `Cutter.Project` („Cutter-Projekt“) verknüpft.
 - Logo/Icon (spätere, optionale Aufgabe).
 
 **Einmalige Übernahme beim Start** (`SettingsMigration`; im Testmodus ist die Quelle `<CUTTER_DATA_DIR>\legacy`
@@ -98,8 +100,9 @@ statt `%APPDATA%\SnipSnip`):
 - Existiert `%APPDATA%\Cutter` noch nicht, aber `%APPDATA%\SnipSnip`, wird dessen gesamter Inhalt kopiert
   (u. a. `settings.json` mit Studio-Vorlagen, `uploads.json`). Ein bestehender Cutter-Ordner wird nie überschrieben.
   Der alte Ordner bleibt unangetastet.
-- In übernommenen Einstellungen werden Standardordner, die auf `…\SnipSnip` zeigen, auf `…\Cutter` umgestellt;
-  vom Nutzer gewählte andere Ordner bleiben.
+- In übernommenen Einstellungen werden Standardordner, die auf `…\SnipSnip` zeigen, auf `…\Cutter` umgestellt –
+  **aber nur, wenn der alte Ordner fehlt oder leer ist**. Liegen dort schon Bilder oder Studio-Projekte, bleibt der
+  alte Ordner eingestellt, damit nichts „verschwindet“. Vom Nutzer gewählte andere Ordner bleiben immer.
 - Ein vorhandener Autostart-Wert „SnipSnip“ wird entfernt und – falls Autostart aktiv war – als „Cutter“ neu gesetzt.
 - Fehler bei der Übernahme (fehlende/kaputte Quelle, Zugriffsfehler) führen zu Standardwerten, nie zum Absturz.
 - Hinweis: Laufen SnipSnip und Cutter gleichzeitig, kollidiert die Pause-Taste; Cutter zeigt wie bisher „Kürzel belegt“.
@@ -132,8 +135,10 @@ in jedem Fall beendet (auch bei Fehlschlag).
 2. Esc schließt das Overlay binnen 2 s; Rechtsklick ebenso; danach ist kein Vollbildfenster mehr offen.
 3. Rechteck aufziehen → Editor öffnet sich; Editor schließen → Prozess läuft weiter, kein Hänger.
 4. Zweiter Start beendet sich sofort; erste Instanz läuft weiter.
-5. Hänger-Wächter in allen Tests: `Process.Responding` wird laufend geprüft; reagiert das Fenster nicht,
-   schlägt der Test mit Screenshot fehl.
+5. Hänger-Wächter in allen Tests: Jedes sichtbare Cutter-Fenster muss binnen 2 s auf `WM_NULL` antworten
+   (`SendMessageTimeout`; `Process.Responding` taugt für eine Tray-App ohne Hauptfenster nicht). Sonst schlägt der
+   Test mit Screenshot fehl. Zusätzlich bricht `dotnet test --blame-hang-timeout 3m` einen hängenden Testlauf ab.
+   Startbereitschaft meldet Cutter im Testmodus über `<CUTTER_DATA_DIR>\ready.txt` (`hotkey-ok`/`hotkey-failed`).
 6. Nach jedem Test muss `crash.log` fehlen oder leer sein.
 
 Bei Fehlschlag werden Screenshot und `crash.log` als Testanhang abgelegt.
@@ -162,7 +167,8 @@ vorher `dotnet test tests/Cutter.Tests`; ZIPs `Cutter-<version>-win-x64.zip`, `�
 
 ## 8. Umsetzung und Abnahme
 
-Ein Branch, ein PR, drei Commits:
+Ein Branch, ein PR, drei Phasen (je Aufgabe ein Commit, Details im Umsetzungsplan
+`docs/superpowers/plans/2026-11-27-schritt-0-fundament.md`):
 1. Git bereinigen, Testprojekte, `Cutter.slnx`, CI-Erweiterung (noch ohne Umbenennung, erste Unit-Tests auf Bestand).
 2. Testmodus (`AppInfo`, `UserRegistry`, Absturz-Log) + Komponenten- und E2E-Tests.
 3. Umbenennung in Cutter + `SettingsMigration` + zugehörige Tests, README, LICENSE, Release-Workflow.
