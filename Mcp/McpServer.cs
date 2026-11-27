@@ -535,7 +535,7 @@ namespace SnipSnip
             if (Bool(a, "save") ?? true) path = await Task.Run(() => ImageUtil.SaveToFolder(img));
             else
             {
-                path = Path.Combine(Path.GetTempPath(), "SnipSnip", ImageUtil.DefaultFileName("png"));
+                path = Path.Combine(AppInfo.TempDir, ImageUtil.DefaultFileName("png"));
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 byte[] png = await Task.Run(() => ImageUtil.Encode(img, "png"));
                 await File.WriteAllBytesAsync(path, png);

@@ -172,7 +172,7 @@ namespace SnipSnip
         /// <summary>Synthetisches Studio-Projekt: Aufnahme des Demo-Fensters mit Mausbahn, Klicks und Tastenkürzel.</summary>
         static StudioProject DemoProject(BitmapSource screen, Rect appWin, Func<FrameworkElement, Rect> bounds, Demo demo, out string dir)
         {
-            dir = IOPath.Combine(IOPath.GetTempPath(), "SnipSnip", $"docs_{Guid.NewGuid():N}", "Produktdemo");
+            dir = IOPath.Combine(AppInfo.TempDir, $"docs_{Guid.NewGuid():N}", "Produktdemo");
             Directory.CreateDirectory(dir);
             int w = screen.PixelWidth & ~1, h = screen.PixelHeight & ~1;
 
@@ -382,7 +382,7 @@ namespace SnipSnip
                     ("Fehler beim Login nachstellen", ImageUtil.Load(IOPath.Combine(outDir, "studio-effects.png")), 18.2, 4),
                     ("Neue Funktionen in 1.5", ImageUtil.Load(IOPath.Combine(outDir, "studio-frame.png")), 64.0, 7)
                 };
-                string docsVideo = IOPath.Combine(IOPath.GetTempPath(), "SnipSnip", $"docs_videos_{Guid.NewGuid():N}");
+                string docsVideo = IOPath.Combine(AppInfo.TempDir, $"docs_videos_{Guid.NewGuid():N}");
                 string oldVideo = App.Settings.VideoFolder;
                 try
                 {

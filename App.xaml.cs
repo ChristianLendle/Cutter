@@ -464,7 +464,7 @@ namespace SnipSnip
                 bool keep = Settings.AutoSave || action == AfterCapture.Save;
                 file = keep
                     ? Path.Combine(Settings.VideoFolder, project.FileName + ".mp4")
-                    : Path.Combine(Path.GetTempPath(), "SnipSnip", $"export_{Guid.NewGuid():N}", project.FileName + ".mp4");
+                    : Path.Combine(AppInfo.TempDir, $"export_{Guid.NewGuid():N}", project.FileName + ".mp4");
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 int fps = Math.Min(Settings.ExportFps, Math.Max(30, project.Meta.Fps));
                 var opts = new StudioExportOptions { ShortSide = int.TryParse(Settings.ExportResolution, out int ss) ? ss : 1080, Fps = fps, Crf = Settings.VideoCrf };

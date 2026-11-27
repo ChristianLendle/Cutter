@@ -1,0 +1,59 @@
+using System;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace SnipSnip
+{
+    /// <summary>
+    /// Produktname, Ordner und Instanz-Namen an einer Stelle.
+    /// Ist die Umgebungsvariable CUTTER_DATA_DIR gesetzt, läuft die App im Testmodus:
+    /// Alle Daten liegen dann unter diesem Ordner, echte Einstellungen bleiben unberührt.
+    /// </summary>
+    internal static class AppInfo
+    {
+        public const string Name = "SnipSnip";        // ab Task 10: "Cutter"
+        public const string LegacyName = "SnipSnip";
+        public const string TestDirVariable = "CUTTER_DATA_DIR";
+
+        /// <summary>Nur für Unit-Tests: hat Vorrang vor der Umgebungsvariable.</summary>
+        internal static string? TestRootOverride { get; set; }
+
+        public static string? TestRoot
+        {
+            get
+            {
+                string? v = TestRootOverride ?? Environment.GetEnvironmentVariable(TestDirVariable);
+                return string.IsNullOrWhiteSpace(v) ? null : Path.GetFullPath(v);
+            }
+        }
+
+        public static bool IsTestMode => TestRoot != null;
+
+        static string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
+        static string InTest(string sub) => Path.Combine(TestRoot ?? throw new InvalidOperationException("Nur im Testmodus verfügbar."), sub);
+
+        // ---- Ordner
+        public static string DataDir => IsTestMode ? InTest("roaming") : Path.Combine(Folder(Environment.SpecialFolder.ApplicationData), Name);
+        public static string LocalDataDir => IsTestMode ? InTest("local") : Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData), Name);
+        public static string DefaultPicturesDir => IsTestMode ? InTest("pictures") : Path.Combine(Folder(Environment.SpecialFolder.MyPictures), Name);
+        public static string DefaultVideosDir => IsTestMode ? InTest("videos") : Path.Combine(Folder(Environment.SpecialFolder.MyVideos), Name);
+        public static string TempDir => Path.Combine(Path.GetTempPath(), Name);
+
+        // ---- Altbestand (SnipSnip) für die einmalige Übernahme
+        public static string LegacyDataDir => IsTestMode ? InTest("legacy") : Path.Combine(Folder(Environment.SpecialFolder.ApplicationData), LegacyName);
+        public static string LegacyDefaultPicturesDir => IsTestMode ? InTest("legacy-pictures") : Path.Combine(Folder(Environment.SpecialFolder.MyPictures), LegacyName);
+        public static string LegacyDefaultVideosDir => IsTestMode ? InTest("legacy-videos") : Path.Combine(Folder(Environment.SpecialFolder.MyVideos), LegacyName);
+
+        // ---- Einzelinstanz: im Testmodus eindeutig pro Testordner, damit ein laufendes echtes Programm nicht stört
+        public static string InstanceTag => IsTestMode ? Hash(TestRoot!.ToLowerInvariant()) : "";
+        public static string MutexName => $"{Name}.SingleInstance.v1" + (IsTestMode ? "." + InstanceTag : "");
+        public static string SignalName => $"{Name}.Signal.v1" + (IsTestMode ? "." + InstanceTag : "");
+
+        // ---- Nur Testmodus
+        public static string CrashLogPath => InTest("crash.log");
+        public static string ReadyMarkerPath => InTest("ready.txt");
+
+        static string Hash(string s) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(s)))[..12];
+    }
+}

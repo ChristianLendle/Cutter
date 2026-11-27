@@ -28,7 +28,7 @@ namespace SnipSnip
         public static async Task ExportAsync(StudioProject p, StudioExportOptions o, string output,
             Action<double, string> progress, CancellationToken ct)
         {
-            string tmp = Path.Combine(Path.GetTempPath(), "SnipSnip", $"export_{Guid.NewGuid():N}");
+            string tmp = Path.Combine(AppInfo.TempDir, $"export_{Guid.NewGuid():N}");
             Directory.CreateDirectory(tmp);
             try
             {

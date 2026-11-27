@@ -22,8 +22,7 @@ namespace SnipSnip
     {
         const string BuildsUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/";
 
-        public static string ManagedDir =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SnipSnip", "ffmpeg");
+        public static string ManagedDir => Path.Combine(AppInfo.LocalDataDir, "ffmpeg");
 
         static string? cached;
 

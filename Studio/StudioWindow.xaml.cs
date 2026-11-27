@@ -1469,7 +1469,7 @@ namespace SnipSnip
             string ext = exportGif ? "gif" : "mp4";
             if (target == null)
             {
-                string dir = IOPath.Combine(IOPath.GetTempPath(), "SnipSnip", $"export_{Guid.NewGuid():N}");
+                string dir = IOPath.Combine(AppInfo.TempDir, $"export_{Guid.NewGuid():N}");
                 Directory.CreateDirectory(dir);
                 target = IOPath.Combine(dir, $"SnipSnip_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.{ext}");
             }

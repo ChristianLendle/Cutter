@@ -323,7 +323,7 @@ namespace SnipSnip
         {
             try
             {
-                var root = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "SnipSnip"));
+                var root = new DirectoryInfo(Path.Combine(AppInfo.TempDir));
                 if (!root.Exists) return;
                 foreach (var d in root.GetDirectories("rec_*").Concat(root.GetDirectories("export_*")))
                     if (d.CreationTime < DateTime.Now.AddDays(-2))
