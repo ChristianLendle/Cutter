@@ -20,6 +20,9 @@ namespace SnipSnip
         [StructLayout(LayoutKind.Sequential)]
         public struct POINT { public int X, Y; }
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, EntryPoint = "GetLongPathNameW")]
+        public static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint size);
+
         public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
         [DllImport("user32.dll", SetLastError = true)]

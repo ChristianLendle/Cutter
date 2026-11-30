@@ -12,6 +12,7 @@ namespace Cutter.Tests
         readonly TestDataDir dir = new();
         public void Dispose()
         {
+            AppInfo.ProcessPathProvider = () => Environment.ProcessPath;
             UserRegistry.DeleteTestTree(); // braucht den Testordner noch -> vor dir.Dispose()
             dir.Dispose();
         }
@@ -35,6 +36,15 @@ namespace Cutter.Tests
             Assert.NotNull(key);
             Assert.EndsWith("--tray", (string)key!.GetValue(AppInfo.Name)!);
             Assert.True(Autostart.IsEnabled(AppInfo.Name));
+        }
+
+        [Fact]
+        public void Set_true_writes_the_seam_path()
+        {
+            AppInfo.ProcessPathProvider = () => @"C:\Programme\Cutter\Cutter.exe";
+            Autostart.Set(true);
+            using var key = UserRegistry.Open(Autostart.RunKey);
+            Assert.Equal("\"C:\\Programme\\Cutter\\Cutter.exe\" --tray", (string)key!.GetValue(AppInfo.Name)!);
         }
 
         [Fact]

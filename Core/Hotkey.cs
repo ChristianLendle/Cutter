@@ -108,7 +108,7 @@ namespace SnipSnip
             {
                 using var key = UserRegistry.Create(RunKey);
                 key.DeleteValue(AppInfo.LegacyName, false); // SnipSnip-Eintrag ersetzen
-                if (enabled) key.SetValue(AppInfo.Name, $"\"{Environment.ProcessPath}\" --tray");
+                if (enabled) key.SetValue(AppInfo.Name, $"\"{AppInfo.ExePath}\" --tray");
                 else key.DeleteValue(AppInfo.Name, false);
             }
             catch { }

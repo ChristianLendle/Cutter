@@ -44,8 +44,21 @@ namespace SnipSnip
             get
             {
                 string? exe = ExePath;
-                return exe == null || exe.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase);
+                if (exe == null) return true;
+                string dir = LongPath(Path.GetDirectoryName(Path.GetFullPath(exe)) ?? exe);
+                string temp = LongPath(Path.GetTempPath());
+                return (dir + Path.DirectorySeparatorChar).StartsWith(
+                    temp.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
             }
+        }
+
+        /// <summary>Löst 8.3-Kurznamen (z. B. CHRIST~1) auf; bei Fehlern (Pfad existiert nicht) nur vollqualifiziert.</summary>
+        static string LongPath(string path)
+        {
+            string full = Path.GetFullPath(path);
+            var sb = new StringBuilder(1024);
+            uint n = Native.GetLongPathName(full, sb, (uint)sb.Capacity);
+            return n > 0 && n < sb.Capacity ? sb.ToString() : full;
         }
 
         static string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
