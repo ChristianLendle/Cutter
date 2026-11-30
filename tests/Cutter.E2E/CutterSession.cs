@@ -52,7 +52,8 @@ namespace Cutter.E2E
             Process = Launch("--tray");
             string ready = Path.Combine(Root, "ready.txt");
             Until(() => File.Exists(ready), TimeSpan.FromSeconds(20), "Cutter hat sich nicht als bereit gemeldet");
-            Assert.Equal("hotkey-ok", File.ReadAllText(ready).Trim());
+            string marker = File.ReadAllText(ready).Trim();
+            if (marker != "hotkey-ok") Fail($"Bereit-Marker ist \"{marker}\" statt \"hotkey-ok\" (Kürzel nicht registriert?). {Describe()}");
         }
 
         public void PressHotkey() =>
@@ -74,8 +75,9 @@ namespace Cutter.E2E
             {
                 Process!.Refresh();
                 if (Process.HasExited) return $"Prozess beendet (Exit-Code {Process.ExitCode}).";
-                var titles = Win32.VisibleWindows(Process.Id).Select(w => $"„{w.Title}“");
-                return "Sichtbare Fenster: [" + string.Join(", ", titles) + "].";
+                var titles = Win32.VisibleWindows(Process.Id).Select(w => $"„{w.Title}“ (Klasse {w.Class})");
+                string dpi = Win32.DpiAwarenessSet ? "" : " WARNUNG: Testprozess konnte nicht PerMonitorV2-DPI-aware gemacht werden, Koordinaten evtl. virtualisiert.";
+                return "Sichtbare Fenster: [" + string.Join(", ", titles) + $"]. Meldungsfenster (Klasse {Win32.DialogClass}) offen: {HasDialog()}." + dpi;
             }
             catch (Exception e) { return "Zustand unbekannt: " + e.Message; }
         }
@@ -89,13 +91,27 @@ namespace Cutter.E2E
                 timeout, $"Auswahl-Fenster nicht auf allen {Win32.MonitorCount()} Monitoren erschienen. {Describe()}");
 
         public void WaitForNoWindow(string title, TimeSpan timeout) =>
-            Until(() => Find(title) == IntPtr.Zero, timeout, $"Fenster „{title}“ ist offen geblieben");
+            Until(() => Find(title) == IntPtr.Zero, timeout, $"Fenster „{title}“ ist offen geblieben. {Describe()}");
+
+        bool HasDialog() => Win32.VisibleWindows(Process!.Id).Any(w => w.Class == Win32.DialogClass);
+
+        /// <summary>
+        /// Schließt ein Fenster per WM_CLOSE. Erscheint stattdessen ein Meldungsfenster (z. B. „ungespeicherte Änderungen“,
+        /// gleicher Titel wie der Editor), schlägt der Test sofort mit klarer Ursache fehl statt im Timeout zu enden.
+        /// </summary>
+        public void CloseWindowExpectingNoPrompt(IntPtr hwnd, string title, TimeSpan timeout)
+        {
+            Win32.PostMessage(hwnd, Win32.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            Until(() => HasDialog() || Find(title) == IntPtr.Zero, timeout, $"Fenster „{title}“ ist offen geblieben. {Describe()}");
+            if (HasDialog())
+                Fail($"Editor meldet ungespeicherte Änderungen direkt nach der Aufnahme – Eingaben der Auswahl sind im Editor gelandet. {Describe()}");
+        }
 
         public void AssertAliveAndResponsive()
         {
             Process!.Refresh();
             if (Process.HasExited) Fail($"Cutter ist unerwartet beendet (Exit-Code {Process.ExitCode})");
-            foreach (var (h, t) in Win32.VisibleWindows(Process.Id))
+            foreach (var (h, t, _) in Win32.VisibleWindows(Process.Id))
                 if (!Win32.IsResponsive(h)) Fail($"Fenster „{t}“ reagiert nicht (hängt)");
         }
 

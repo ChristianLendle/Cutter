@@ -17,7 +17,14 @@ namespace Cutter.E2E
         [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder sb, int max);
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+        /// <summary>Fensterklasse des Standard-Meldungsfensters (MessageBox); WPF-Fenster heißen "HwndWrapper[…]".</summary>
+        public const string DialogClass = "#32770";
+
+        /// <summary>false, wenn SetProcessDpiAwarenessContext fehlschlug (Koordinaten dann evtl. virtualisiert).</summary>
+        public static bool DpiAwarenessSet { get; private set; } = true;
 
         public const uint WM_CLOSE = 0x0010;
 
@@ -28,11 +35,11 @@ namespace Cutter.E2E
         /// </summary>
         [ModuleInitializer]
         internal static void MakePerMonitorDpiAware() =>
-            SetProcessDpiAwarenessContext(new IntPtr(-4) /* DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 */);
+            DpiAwarenessSet = SetProcessDpiAwarenessContext(new IntPtr(-4) /* DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 */);
 
-        public static List<(IntPtr Hwnd, string Title)> VisibleWindows(int pid)
+        public static List<(IntPtr Hwnd, string Title, string Class)> VisibleWindows(int pid)
         {
-            var list = new List<(IntPtr, string)>();
+            var list = new List<(IntPtr, string, string)>();
             EnumWindows((h, _) =>
             {
                 GetWindowThreadProcessId(h, out uint p);
@@ -40,7 +47,9 @@ namespace Cutter.E2E
                 {
                     var sb = new StringBuilder(256);
                     GetWindowText(h, sb, sb.Capacity);
-                    list.Add((h, sb.ToString()));
+                    var cls = new StringBuilder(256);
+                    GetClassName(h, cls, cls.Capacity);
+                    list.Add((h, sb.ToString(), cls.ToString()));
                 }
                 return true;
             }, IntPtr.Zero);

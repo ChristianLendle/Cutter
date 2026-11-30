@@ -66,8 +66,7 @@ namespace Cutter.E2E
             s.WaitForNoWindow(AppUnderTest.OverlayTitle, CloseTimeout);
             s.AssertAliveAndResponsive();
 
-            Win32.PostMessage(editor, Win32.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-            s.WaitForNoWindow(AppUnderTest.EditorTitle, CloseTimeout);
+            s.CloseWindowExpectingNoPrompt(editor, AppUnderTest.EditorTitle, CloseTimeout);
             s.AssertAliveAndResponsive();
             s.AssertNoCrash();
         }
@@ -79,8 +78,12 @@ namespace Cutter.E2E
             s.Start();
 
             using var second = s.Launch("--tray");
-            if (!second.WaitForExit(5000)) s.Fail("Zweite Instanz hat sich nicht beendet");
-            Assert.Equal(0, second.ExitCode);
+            if (!second.WaitForExit(5000))
+            {
+                try { second.Kill(true); } catch { }
+                s.Fail("Zweite Instanz hat sich nicht beendet");
+            }
+            if (second.ExitCode != 0) s.Fail($"Zweite Instanz endete mit Exit-Code {second.ExitCode} statt 0");
             s.AssertAliveAndResponsive();
 
             // Das Signal der zweiten Instanz startet in der ersten eine Aufnahme.
