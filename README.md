@@ -209,8 +209,8 @@ dotnet run --project Cutter.csproj
 Tests:
 
 ```powershell
-.	ools	est.ps1          # Unit- und Komponententests (Sekunden)
-.	ools	est.ps1 -E2E     # zusätzlich End-to-End – steuert Maus und Tastatur
+.\tools\test.ps1          # Unit- und Komponententests (Sekunden)
+.\tools\test.ps1 -E2E     # zusätzlich End-to-End – steuert Maus und Tastatur
 ```
 
 Im Testmodus (Umgebungsvariable `CUTTER_DATA_DIR`) nutzt Cutter nur diesen Ordner und `HKCU\Software\Cutter.Test` – echte Einstellungen, Autostart und Druck-Taste bleiben unberührt.
@@ -264,7 +264,7 @@ tools/test.ps1         Testlauf (Unit/Komponenten, mit -E2E auch End-to-End)
 
 Issues und Pull Requests sind willkommen. Bitte:
 
-- vor einem PR `.	ools	est.ps1 -E2E` ausführen. Die CI baut und rendert alle Oberflächen.
+- vor einem PR `.\tools\test.ps1 -E2E` ausführen. Die CI baut und rendert alle Oberflächen.
 - bei sichtbaren UI-Änderungen die README-Bilder neu rendern (`--render-docs`) und mit einchecken.
 - sich am bestehenden Stil orientieren: dunkles Design, Icons als Vektor-Geometrien in `App.xaml`, UI-Texte auf Deutsch.
 
