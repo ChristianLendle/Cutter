@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/images/logo.png" width="80" alt="SnipSnip-Logo">
+<img src="docs/images/logo.png" width="80" alt="Cutter-Logo">
 
-# SnipSnip
+# Cutter
+
+> Cutter basiert auf [SnipSnip](https://github.com/nils-kt/SnipSnip) von Nils Kleinert (MIT-Lizenz).
 
 **Ein schönes Snipping Tool für Windows: Screenshots und Bildschirmvideos im Stil von Screen Studio, mit Editor, Zensur, Auto-Zoom und Upload mit einem Klick.**
 
@@ -12,7 +14,7 @@ Drück <kbd>Pause</kbd>, zieh einen Bereich auf, und schon kannst du markieren, 
 
 <br>
 
-<img src="docs/images/hero.png" alt="SnipSnip-Aufnahmeleiste mit Bereichsauswahl, Größenanzeige und Pixel-Lupe">
+<img src="docs/images/hero.png" alt="Cutter-Aufnahmeleiste mit Bereichsauswahl, Größenanzeige und Pixel-Lupe">
 
 </div>
 
@@ -56,7 +58,7 @@ In der Leiste auf **Video** umschalten und einen Bereich, ein Fenster oder einen
 
 <img src="docs/images/recording.png" alt="Laufende Aufnahme mit gestricheltem Rahmen und Steuerleiste">
 
-Wie bei Screen Studio wird **nicht einfach der Bildschirm abgefilmt**: SnipSnip zeichnet das Bild ohne Mauszeiger auf und speichert Mausbahn, Klicks, Tastenkürzel, Webcam, System-Ton und Mikrofon getrennt. Erst im Studio entsteht daraus das fertige Video. Darum lassen sich Zoom, Cursor, Hintergrund und Layout auch nachträglich ändern.
+Wie bei Screen Studio wird **nicht einfach der Bildschirm abgefilmt**: Cutter zeichnet das Bild ohne Mauszeiger auf und speichert Mausbahn, Klicks, Tastenkürzel, Webcam, System-Ton und Mikrofon getrennt. Erst im Studio entsteht daraus das fertige Video. Darum lassen sich Zoom, Cursor, Hintergrund und Layout auch nachträglich ändern.
 
 <img src="docs/images/studio-frame.png" alt="Fertiges Video: Aufnahme mit abgerundeten Ecken und Schatten auf einem Wallpaper">
 
@@ -70,7 +72,7 @@ Wie bei Screen Studio wird **nicht einfach der Bildschirm abgefilmt**: SnipSnip 
 
 ### Das Studio
 
-<img src="docs/images/studio.png" alt="SnipSnip Studio mit Vorschau, Seitenleiste für Hintergründe und Zeitleiste mit Clip-, Zoom-, Masken- und Tonspuren">
+<img src="docs/images/studio.png" alt="Cutter Studio mit Vorschau, Seitenleiste für Hintergründe und Zeitleiste mit Clip-, Zoom-, Masken- und Tonspuren">
 
 | Bereich | Was geht |
 |---|---|
@@ -105,10 +107,10 @@ Mit **Als Datei speichern** (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>S</kbd> im
 
 Tasten im Studio: <kbd>Leertaste</kbd> abspielen, <kbd>S</kbd> teilen, <kbd>Entf</kbd> entfernen, <kbd>Z</kbd> Zoom, <kbd>M</kbd> Maske, <kbd>T</kbd> Text, <kbd>L</kbd> Layout, <kbd>←</kbd>/<kbd>→</kbd> Bild für Bild, <kbd>Strg</kbd>+<kbd>E</kbd> exportieren, <kbd>Strg</kbd>+<kbd>K</kbd> Befehle. Vorhandene Videos lassen sich ebenfalls importieren und gestalten (ohne Cursor-Daten).
 
-> Für Videos nutzt SnipSnip das freie [FFmpeg](https://ffmpeg.org). Fehlt es, bietet SnipSnip beim ersten Video an, es herunterzuladen: offizieller Build von [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), per SHA-256 geprüft. Alternativ: `winget install Gyan.FFmpeg`.
+> Für Videos nutzt Cutter das freie [FFmpeg](https://ffmpeg.org). Fehlt es, bietet Cutter beim ersten Video an, es herunterzuladen: offizieller Build von [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds), per SHA-256 geprüft. Alternativ: `winget install Gyan.FFmpeg`.
 ### KI-Assistenten (MCP)
 
-SnipSnip ist auch ein [MCP-Server](https://modelcontextprotocol.io). Damit können Claude und andere KI-Assistenten den Bildschirm sehen und SnipSnip bedienen, zum Beispiel: „Mach einen Screenshot vom Browser und verpixle die E-Mail-Adresse“ oder „Nimm 20 Sekunden auf, mach daraus ein 9:16-Video mit Titel und exportiere es“.
+Cutter ist auch ein [MCP-Server](https://modelcontextprotocol.io). Damit können Claude und andere KI-Assistenten den Bildschirm sehen und Cutter bedienen, zum Beispiel: „Mach einen Screenshot vom Browser und verpixle die E-Mail-Adresse“ oder „Nimm 20 Sekunden auf, mach daraus ein 9:16-Video mit Titel und exportiere es“.
 
 | Werkzeug | Wirkung |
 |---|---|
@@ -120,18 +122,18 @@ SnipSnip ist auch ein [MCP-Server](https://modelcontextprotocol.io). Damit könn
 | `list_projects` · `get_project` · `edit_project` | Studio-Projekte ansehen und bearbeiten: Stil, Texte, Zooms, Schnitte, Leerlauf |
 | `render_frame` · `export_project` | Vorschau-Bild zur Kontrolle, Export als MP4 oder GIF |
 | `save_project_file` | Projekt als `.snipsnip`-Datei sichern |
-| `open_in_snipsnip` | Projekt, Projektdatei, Bild oder Video in der laufenden App öffnen |
+| `open_in_cutter` | Projekt, Projektdatei, Bild oder Video in der laufenden App öffnen |
 
 Einrichten für Claude Code (der genaue Befehl steht auch in den Einstellungen unter *KI-Assistenten*):
 
 ```bash
-claude mcp add snipsnip -- "C:\Pfad\zu\SnipSnip.exe" --mcp
+claude mcp add cutter -- "C:\Pfad\zu\Cutter.exe" --mcp
 ```
 
 Für Claude Desktop in `claude_desktop_config.json`:
 
 ```json
-{ "mcpServers": { "snipsnip": { "command": "C:\\Pfad\\zu\\SnipSnip.exe", "args": ["--mcp"] } } }
+{ "mcpServers": { "cutter": { "command": "C:\\Pfad\\zu\\Cutter.exe", "args": ["--mcp"] } } }
 ```
 
 Aufnahmen über MCP zeigen immer den roten Rahmen und eine Benachrichtigung. Hochgeladen wird nur, wenn die KI ausdrücklich `upload` aufruft.
@@ -162,10 +164,10 @@ Aufnahmen über MCP zeigen immer den roten Rahmen und eine Benachrichtigung. Hoc
 ## Installation
 
 1. Lade die passende ZIP-Datei aus den [**Releases**](../../releases/latest) herunter:
-   - `SnipSnip-x.y.z-win-x64.zip`: eigenständig, keine Installation nötig (empfohlen)
-   - `SnipSnip-x.y.z-win-arm64.zip`: für Windows auf ARM
-   - `SnipSnip-x.y.z-win-x64-requires-dotnet10.zip`: sehr klein, benötigt die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
-2. Entpacken und `SnipSnip.exe` starten. Die App läuft im Tray.
+   - `Cutter-x.y.z-win-x64.zip`: eigenständig, keine Installation nötig (empfohlen)
+   - `Cutter-x.y.z-win-arm64.zip`: für Windows auf ARM
+   - `Cutter-x.y.z-win-x64-requires-dotnet10.zip`: sehr klein, benötigt die [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+2. Entpacken und `Cutter.exe` starten. Die App läuft im Tray.
 3. <kbd>Pause</kbd> drücken. Fertig.
 
 > **Tipp:** Wenn du die <kbd>Druck</kbd>-Taste als Kürzel nutzen willst, schalte unter *Windows-Einstellungen › Barrierefreiheit › Tastatur* die Option „Druck-Taste zum Öffnen des Bildschirmausschnitts verwenden“ aus.
@@ -176,7 +178,7 @@ Anonyme Uploads zu Imgur brauchen eine kostenlose Client-ID:
 
 1. Registriere eine Anwendung unter <https://api.imgur.com/oauth2/addclient>.
 2. Wähle „Anonymous usage without user authorization“.
-3. Trag die Client-ID in den SnipSnip-Einstellungen ein.
+3. Trag die Client-ID in den Cutter-Einstellungen ein.
 
 Ohne Client-ID kannst du alternativ zu **catbox.moe** hochladen.
 
@@ -184,37 +186,47 @@ Ohne Client-ID kannst du alternativ zu **catbox.moe** hochladen.
 
 | Aufruf | Wirkung |
 |---|---|
-| `SnipSnip.exe` | Startet im Tray. Läuft SnipSnip schon, startet direkt eine neue Aufnahme (praktisch als Taskleisten-Verknüpfung). |
-| `SnipSnip.exe <datei>` | Öffnet ein Bild im Editor, ein Video oder eine `.snipsnip`-Projektdatei im Studio (auch per Doppelklick oder „Öffnen mit …“) |
-| `SnipSnip.exe --capture` | Startet sofort eine Aufnahme |
-| `SnipSnip.exe --tray` | Startet still im Tray (wird für den Autostart verwendet) |
-| `SnipSnip.exe --mcp` | Startet den MCP-Server für KI-Assistenten (stdin/stdout) |
-| `SnipSnip.exe --render-docs <ordner>` | Rendert die README-Bilder (siehe unten) |
+| `Cutter.exe` | Startet im Tray. Läuft Cutter schon, startet direkt eine neue Aufnahme (praktisch als Taskleisten-Verknüpfung). |
+| `Cutter.exe <datei>` | Öffnet ein Bild im Editor, ein Video oder eine `.snipsnip`-Projektdatei im Studio (auch per Doppelklick oder „Öffnen mit …“) |
+| `Cutter.exe --capture` | Startet sofort eine Aufnahme |
+| `Cutter.exe --tray` | Startet still im Tray (wird für den Autostart verwendet) |
+| `Cutter.exe --mcp` | Startet den MCP-Server für KI-Assistenten (stdin/stdout) |
+| `Cutter.exe --render-docs <ordner>` | Rendert die README-Bilder (siehe unten) |
 
-Einstellungen und Upload-Verlauf liegen in `%APPDATA%\SnipSnip`.
+Einstellungen und Upload-Verlauf liegen in `%APPDATA%\Cutter` (bei erster Nutzung werden Einstellungen aus `%APPDATA%\SnipSnip` übernommen).
 
 ## Selbst bauen
 
 Voraussetzungen: Windows 10/11 und das [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
-```bash
-git clone <repo-url> && cd SnipSnip
-dotnet build
-dotnet run
+```powershell
+git clone https://github.com/ChristianLendle/Cutter.git
+cd Cutter
+dotnet build Cutter.slnx
+dotnet run --project Cutter.csproj
 ```
+
+Tests:
+
+```powershell
+.	ools	est.ps1          # Unit- und Komponententests (Sekunden)
+.	ools	est.ps1 -E2E     # zusätzlich End-to-End – steuert Maus und Tastatur
+```
+
+Im Testmodus (Umgebungsvariable `CUTTER_DATA_DIR`) nutzt Cutter nur diesen Ordner und `HKCU\Software\Cutter.Test` – echte Einstellungen, Autostart und Druck-Taste bleiben unberührt.
 
 Eine einzelne, eigenständige EXE baust du so:
 
 ```bash
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+dotnet publish Cutter.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
 ### README-Bilder neu rendern
 
-Die Bilder in [`docs/images`](docs/images) sind **keine Screenshots**. SnipSnip rendert sie selbst aus den echten UI-Komponenten (Leiste, Overlay, Bild- und Video-Editor, Aufnahme-Leiste, Einstellungen, Toast). Der Hintergrund ist ein künstlicher Demo-Desktop mit fiktiven Daten. Nach UI-Änderungen genügt:
+Die Bilder in [`docs/images`](docs/images) sind **keine Screenshots**. Cutter rendert sie selbst aus den echten UI-Komponenten (Leiste, Overlay, Bild- und Video-Editor, Aufnahme-Leiste, Einstellungen, Toast). Der Hintergrund ist ein künstlicher Demo-Desktop mit fiktiven Daten. Nach UI-Änderungen genügt:
 
 ```bash
-dotnet run -- --render-docs docs/images
+dotnet run --project Cutter.csproj -- --render-docs docs/images
 ```
 
 Die CI rendert die Bilder bei jedem Push ebenfalls und hängt sie als Artefakt an. So fällt sofort auf, wenn eine UI-Komponente nicht mehr instanziiert werden kann.
@@ -243,14 +255,16 @@ Video/                 Vorschaubilder für Zeitleiste und Benachrichtigungen
 Core/                  Bildschirmaufnahme, FFmpeg, Bild-Export, Upload, Einstellungen, Hotkey
 UI/                    Einstellungen, Upload-Verlauf, Toast, FFmpeg-Einrichtung
 Rendering/             Rendert die README-Bilder
-.github/workflows/     CI (Build + Render) und Release
+tests/                 Unit-, Komponenten- und E2E-Tests
+tools/test.ps1         Testlauf (Unit/Komponenten, mit -E2E auch End-to-End)
+.github/workflows/     CI (Build, Tests, Render, Test-EXE) und Release
 ```
 
 ## Mitmachen
 
 Issues und Pull Requests sind willkommen. Bitte:
 
-- vor einem PR `dotnet build` ausführen. Die CI baut und rendert alle Oberflächen.
+- vor einem PR `.	ools	est.ps1 -E2E` ausführen. Die CI baut und rendert alle Oberflächen.
 - bei sichtbaren UI-Änderungen die README-Bilder neu rendern (`--render-docs`) und mit einchecken.
 - sich am bestehenden Stil orientieren: dunkles Design, Icons als Vektor-Geometrien in `App.xaml`, UI-Texte auf Deutsch.
 
