@@ -40,6 +40,8 @@ namespace SnipSnip
                 return;
             }
 
+            SettingsMigration.Run(); // einmalig: SnipSnip-Daten übernehmen (vor jedem Laden der Einstellungen)
+
             // MCP-Server für KI-Assistenten (stdin/stdout) – eigener Prozess neben der Tray-Instanz
             if (e.Args.Contains("--mcp"))
             {
