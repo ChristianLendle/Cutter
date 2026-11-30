@@ -213,7 +213,7 @@ Tests:
 .\tools\test.ps1 -E2E     # zusätzlich End-to-End – steuert Maus und Tastatur
 ```
 
-Im Testmodus (Umgebungsvariable `CUTTER_DATA_DIR`) nutzt Cutter nur diesen Ordner und `HKCU\Software\Cutter.Test` – echte Einstellungen, Autostart und Druck-Taste bleiben unberührt.
+Im Testmodus (Umgebungsvariable `CUTTER_DATA_DIR`) liegen Einstellungen und Daten in diesem Ordner und Registry-Einträge unter `HKCU\Software\Cutter.Test` – echte Einstellungen, Autostart und Druck-Taste bleiben unberührt. Temporäre Dateien landen weiterhin in `%TEMP%\Cutter`.
 
 Eine einzelne, eigenständige EXE baust du so:
 

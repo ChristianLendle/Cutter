@@ -13,7 +13,6 @@ namespace SnipSnip
 {
     public partial class App : Application
     {
-
         public static AppSettings Settings { get; internal set; } = new();
         public static App Instance => (App)Current;
 
@@ -671,8 +670,8 @@ namespace SnipSnip
             if (AppInfo.IsTestMode) return;
             try
             {
-                string? exe = Environment.ProcessPath;
-                if (exe == null || exe.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return;
+                if (AppInfo.IsRunningFromTemp) return;
+                string exe = AppInfo.ExePath!;
                 string progId = $"{AppInfo.Name}.Project";
                 string command = $"\"{exe}\" \"%1\"";
                 using var cmdKey = UserRegistry.Create($@"Software\Classes\{progId}\shell\open\command");

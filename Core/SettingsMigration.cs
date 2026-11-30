@@ -35,7 +35,8 @@ namespace SnipSnip
                 }
 
                 try { AdjustSettings(); } catch { /* Ordner-Anpassung ist nicht kritisch */ }
-                try { if (Autostart.IsEnabled(AppInfo.LegacyName)) Autostart.Set(true); } catch { }
+                // Nicht aus %TEMP% heraus: Der Pfad verschwindet, und der alte SnipSnip-Eintrag ginge verloren.
+                try { if (!AppInfo.IsRunningFromTemp && Autostart.IsEnabled(AppInfo.LegacyName)) Autostart.Set(true); } catch { }
                 return true;
             }
             catch

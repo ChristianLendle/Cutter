@@ -30,6 +30,24 @@ namespace SnipSnip
 
         public static bool IsTestMode => TestRoot != null;
 
+        /// <summary>Nur für Unit-Tests: Pfad der laufenden EXE.</summary>
+        internal static Func<string?> ProcessPathProvider { get; set; } = () => Environment.ProcessPath;
+
+        public static string? ExePath => ProcessPathProvider();
+
+        /// <summary>
+        /// true, wenn der Pfad der EXE unbekannt ist oder unter %TEMP% liegt (z. B. direkt aus einem ZIP gestartet).
+        /// Solche Pfade verschwinden wieder und dürfen nirgends dauerhaft eingetragen werden.
+        /// </summary>
+        public static bool IsRunningFromTemp
+        {
+            get
+            {
+                string? exe = ExePath;
+                return exe == null || exe.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
         static string Folder(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
         static string InTest(string sub) => Path.Combine(TestRoot ?? throw new InvalidOperationException("Nur im Testmodus verfügbar."), sub);
 

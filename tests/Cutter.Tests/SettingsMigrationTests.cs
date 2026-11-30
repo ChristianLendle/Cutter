@@ -12,6 +12,7 @@ namespace Cutter.Tests
         readonly TestDataDir dir = new();
         public void Dispose()
         {
+            AppInfo.ProcessPathProvider = () => Environment.ProcessPath;
             UserRegistry.DeleteTestTree();
             dir.Dispose();
         }
@@ -146,11 +147,23 @@ namespace Cutter.Tests
         [Fact]
         public void Legacy_autostart_is_replaced_by_Cutter()
         {
+            AppInfo.ProcessPathProvider = () => @"C:\Programme\Cutter\Cutter.exe";
             using (var k = UserRegistry.Create(Autostart.RunKey)) k.SetValue(AppInfo.LegacyName, "\"C:\\alt\\SnipSnip.exe\" --tray");
             WriteLegacy("settings.json", Json(s => s.StartWithWindows = true));
             SettingsMigration.Run();
             Assert.False(Autostart.IsEnabled(AppInfo.LegacyName));
             Assert.True(Autostart.IsEnabled(AppInfo.Name));
+        }
+
+        [Fact]
+        public void Legacy_autostart_is_kept_when_running_from_temp()
+        {
+            AppInfo.ProcessPathProvider = () => Path.Combine(Path.GetTempPath(), "zip", "Cutter.exe");
+            using (var k = UserRegistry.Create(Autostart.RunKey)) k.SetValue(AppInfo.LegacyName, "\"C:\\alt\\SnipSnip.exe\" --tray");
+            WriteLegacy("settings.json", Json(s => s.StartWithWindows = true));
+            Assert.True(SettingsMigration.Run());
+            Assert.True(Autostart.IsEnabled(AppInfo.LegacyName));
+            Assert.False(Autostart.IsEnabled(AppInfo.Name));
         }
     }
 }

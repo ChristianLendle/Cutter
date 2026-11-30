@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Cutter.Tests.TestSupport;
 using Microsoft.Win32;
 using SnipSnip;
@@ -56,10 +57,24 @@ namespace Cutter.Tests
         [Fact]
         public void The_real_run_key_is_never_touched()
         {
-            object? Read() { using var k = Registry.CurrentUser.OpenSubKey(Autostart.RunKey); return k?.GetValue(AppInfo.Name); }
-            var before = Read();
-            Autostart.Set(before == null);
-            Assert.Equal(before, Read());
+            static string Snapshot()
+            {
+                using var k = Registry.CurrentUser.OpenSubKey(Autostart.RunKey);
+                if (k == null) return "<kein Run-Schlüssel>";
+                return string.Join("\n", k.GetValueNames().OrderBy(n => n, StringComparer.Ordinal)
+                    .Select(n => $"{n}|{k.GetValueKind(n)}|{FormatValue(k.GetValue(n, null, RegistryValueOptions.DoNotExpandEnvironmentNames))}"));
+            }
+            static string FormatValue(object? v) => v switch
+            {
+                byte[] b => Convert.ToHexString(b),
+                string[] a => string.Join("\u0001", a),
+                _ => v?.ToString() ?? ""
+            };
+            var before = Snapshot();
+            Autostart.Set(true);
+            Assert.Equal(before, Snapshot());
+            Autostart.Set(false);
+            Assert.Equal(before, Snapshot());
         }
 
         [Fact]
