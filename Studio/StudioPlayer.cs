@@ -46,7 +46,7 @@ namespace SnipSnip
         {
             p = project;
             Renderer = new StudioRenderer(p);
-            worker = new Thread(Loop) { IsBackground = true, Name = "SnipSnip.Studio" };
+            worker = new Thread(Loop) { IsBackground = true, Name = $"{AppInfo.Name}.Studio" };
             worker.Start();
             _ = PrepareAudioAsync();
         }

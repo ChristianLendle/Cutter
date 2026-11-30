@@ -229,12 +229,12 @@ namespace SnipSnip
         /// <summary>Pfad zur EXE für die MCP-Konfiguration (für die README-Bilder neutral).</summary>
         internal static string? DocsExePath;
 
-        static string ExePath => DocsExePath ?? System.Environment.ProcessPath ?? "SnipSnip.exe";
+        static string ExePath => DocsExePath ?? System.Environment.ProcessPath ?? "Cutter.exe";
 
-        static string McpCommand => $"claude mcp add snipsnip -- \"{ExePath}\" --mcp";
+        static string McpCommand => $"claude mcp add cutter -- \"{ExePath}\" --mcp";
 
         static string McpJson =>
-            "{\n  \"mcpServers\": {\n    \"snipsnip\": {\n      \"command\": " + System.Text.Json.JsonSerializer.Serialize(ExePath) +
+            "{\n  \"mcpServers\": {\n    \"cutter\": {\n      \"command\": " + System.Text.Json.JsonSerializer.Serialize(ExePath) +
             ",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}";
 
         void McpCopyCommand_Click(object sender, RoutedEventArgs e)
@@ -251,7 +251,8 @@ namespace SnipSnip
 
         void Cancel_Click(object sender, RoutedEventArgs e) => Close();
 
-        void Save_Click(object sender, RoutedEventArgs e)
+        /// <summary>Überträgt alle Eingaben in die Einstellungen (ohne sie anzuwenden).</summary>
+        internal AppSettings CollectSettings()
         {
             s.HotkeyVk = vk;
             s.HotkeyMods = mods;
@@ -289,15 +290,19 @@ namespace SnipSnip
             s.StudioPresets = App.Settings.StudioPresets;
             s.VideoFolder = VideoFolderBox.Text.Trim();
             s.FfmpegPath = App.Settings.FfmpegPath; // kann im Dialog geändert worden sein
+            return s;
+        }
 
-            if (!App.Instance.ApplySettings(s))
+        void Save_Click(object sender, RoutedEventArgs e)
+        {
+            if (!App.Instance.ApplySettings(CollectSettings()))
             {
                 MessageBox.Show(this,
                     $"Das Tastenkürzel „{HotkeyText.Describe(vk, mods)}“ konnte nicht registriert werden – " +
                     "es wird vermutlich schon von einem anderen Programm (oder vom Windows-Snipping-Tool) verwendet.\n\n" +
                     "Tipp: Für die Druck-Taste in den Windows-Einstellungen unter Barrierefreiheit › Tastatur " +
                     "„Druck-Taste zum Öffnen des Bildschirmausschnitts verwenden“ deaktivieren.",
-                    "SnipSnip", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             Close();

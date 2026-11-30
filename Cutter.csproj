@@ -7,15 +7,17 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>SnipSnip</AssemblyName>
+    <AssemblyName>Cutter</AssemblyName>
     <RootNamespace>SnipSnip</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Version>1.6.0</Version>
     <!-- DPI-Einstellungen stehen bewusst im Manifest (WPF-App) -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
-    <Product>SnipSnip</Product>
-    <Description>Snipping Tool mit Bildschirmvideo, Editor, Zensur, Videoschnitt und Upload</Description>
+    <!-- Testprojekte liegen unter tests/ und dürfen nicht in die App kompiliert werden -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;artifacts/**</DefaultItemExcludes>
+    <Product>Cutter</Product>
+    <Description>Snipping-Tool mit Editor, Zensur, Bildschirmvideo und Upload (basiert auf SnipSnip von Nils Kleinert)</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,6 +27,10 @@
   <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="SkiaSharp" Version="3.119.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cutter.Tests" />
   </ItemGroup>
 
 </Project>

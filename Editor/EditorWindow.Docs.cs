@@ -15,6 +15,9 @@ namespace SnipSnip
             Close();
         }
 
+        /// <summary>Für Tests: letzten Schritt rückgängig machen.</summary>
+        internal void DocsUndo() => Undo();
+
         internal void DocsSetZoom(double scale)
         {
             ZoomTf.ScaleX = ZoomTf.ScaleY = scale;

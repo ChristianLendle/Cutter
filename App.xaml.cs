@@ -13,10 +13,7 @@ namespace SnipSnip
 {
     public partial class App : Application
     {
-        internal const string MutexName = "SnipSnip.SingleInstance.v1";
-        internal const string SignalName = "SnipSnip.Signal.v1";
-
-        public static AppSettings Settings { get; private set; } = new();
+        public static AppSettings Settings { get; internal set; } = new();
         public static App Instance => (App)Current;
 
         Mutex? mutex;
@@ -41,6 +38,8 @@ namespace SnipSnip
                 RenderDocsAndExit(docsIdx + 1 < e.Args.Length ? e.Args[docsIdx + 1] : Path.Combine("docs", "images"));
                 return;
             }
+
+            SettingsMigration.Run(); // einmalig: SnipSnip-Daten übernehmen (vor jedem Laden der Einstellungen)
 
             // MCP-Server für KI-Assistenten (stdin/stdout) – eigener Prozess neben der Tray-Instanz
             if (e.Args.Contains("--mcp"))
@@ -135,7 +134,7 @@ namespace SnipSnip
                 return;
             }
 
-            mutex = new Mutex(true, MutexName, out bool created);
+            mutex = new Mutex(true, AppInfo.MutexName, out bool created);
             if (!created)
             {
                 // Läuft schon -> der laufenden Instanz eine Datei zum Öffnen übergeben oder eine Aufnahme starten lassen.
@@ -146,25 +145,32 @@ namespace SnipSnip
                         Directory.CreateDirectory(AppSettings.DataDir);
                         File.WriteAllText(PendingOpenFile, Path.GetFullPath(fileArg));
                     }
-                    EventWaitHandle.OpenExisting(SignalName).Set();
+                    EventWaitHandle.OpenExisting(AppInfo.SignalName).Set();
                 }
                 catch { }
                 Shutdown();
                 return;
             }
 
-            signal = new EventWaitHandle(false, EventResetMode.AutoReset, SignalName);
+            signal = new EventWaitHandle(false, EventResetMode.AutoReset, AppInfo.SignalName);
             new Thread(() =>
             {
                 while (signal.WaitOne() && !exiting)
                     Dispatcher.InvokeAsync(OnSignal);
-            }) { IsBackground = true, Name = "SnipSnip.Signal" }.Start();
+            }) { IsBackground = true, Name = $"{AppInfo.Name}.Signal" }.Start();
 
             DispatcherUnhandledException += (_, a) =>
             {
-                MessageBox.Show(a.Exception.Message, "SnipSnip – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
                 a.Handled = true;
+                if (AppInfo.IsTestMode) { TestMode.LogCrash("Dispatcher", a.Exception); return; }
+                MessageBox.Show(a.Exception.Message, $"{AppInfo.Name} – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
             };
+            if (AppInfo.IsTestMode)
+            {
+                AppDomain.CurrentDomain.UnhandledException += (_, a) =>
+                    TestMode.LogCrash("AppDomain", a.ExceptionObject as Exception ?? new Exception(a.ExceptionObject?.ToString()));
+                TaskScheduler.UnobservedTaskException += (_, a) => { TestMode.LogCrash("Task", a.Exception); a.SetObserved(); };
+            }
 
             Settings = AppSettings.Load();
             SetupTray();
@@ -177,13 +183,14 @@ namespace SnipSnip
             hotkey = new HotkeyManager();
             hotkey.Pressed += () => StartCapture();
             bool ok = RegisterHotkey();
+            TestMode.SignalReady(ok);
 
             if (fileArg != null)
                 OpenPath(Path.GetFullPath(fileArg));
             else if (e.Args.Contains("--capture"))
                 StartCapture();
             else if (!e.Args.Contains("--tray"))
-                Toast.Notify("SnipSnip ist bereit",
+                Toast.Notify($"{AppInfo.Name} ist bereit",
                     ok ? $"Drücke {HotkeyDisplay} für eine neue Aufnahme – oder klicke auf das Tray-Symbol."
                        : $"{HotkeyDisplay} ist bereits von einem anderen Programm belegt. Bitte in den Einstellungen ein anderes Kürzel wählen.",
                     null, ok ? null : ShowSettings, 6);
@@ -212,9 +219,9 @@ namespace SnipSnip
         void RenderDocsAndExit(string outDir)
         {
             // Deterministisch und ohne persönliche Daten (Benutzername im Pfad); Benutzer-Einstellungen bleiben unberührt
-            Settings = new AppSettings { SaveFolder = @"C:\Users\Du\Pictures\SnipSnip", VideoFolder = @"C:\Users\Du\Videos\SnipSnip" };
+            Settings = new AppSettings { SaveFolder = @"C:\Users\Du\Pictures\Cutter", VideoFolder = @"C:\Users\Du\Videos\Cutter" };
             FFmpeg.DocsOverride = @"C:\Program Files\ffmpeg\bin\ffmpeg.exe";
-            SettingsWindow.DocsExePath = @"C:\Program Files\SnipSnip\SnipSnip.exe";
+            SettingsWindow.DocsExePath = @"C:\Program Files\Cutter\Cutter.exe";
             AudioDevices.DocsOverride = new() { ("docs-usb", "Mikrofon (USB Audio)"), ("docs-headset", "Headset (Bluetooth)") };
             // Watchdog: in der CI darf ein hängender Dialog o. Ä. den Build nicht blockieren
             new Thread(() => { Thread.Sleep(TimeSpan.FromMinutes(2)); Environment.Exit(2); }) { IsBackground = true }.Start();
@@ -327,7 +334,7 @@ namespace SnipSnip
 
         void UpdateTrayText()
         {
-            if (tray != null) tray.Text = $"SnipSnip – {HotkeyDisplay} für neue Aufnahme";
+            if (tray != null) tray.Text = $"{AppInfo.Name} – {HotkeyDisplay} für neue Aufnahme";
             if (captureItem != null) captureItem.Text = $"Neue Aufnahme   ({HotkeyDisplay})";
         }
 
@@ -464,7 +471,7 @@ namespace SnipSnip
                 bool keep = Settings.AutoSave || action == AfterCapture.Save;
                 file = keep
                     ? Path.Combine(Settings.VideoFolder, project.FileName + ".mp4")
-                    : Path.Combine(Path.GetTempPath(), "SnipSnip", $"export_{Guid.NewGuid():N}", project.FileName + ".mp4");
+                    : Path.Combine(AppInfo.TempDir, $"export_{Guid.NewGuid():N}", project.FileName + ".mp4");
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 int fps = Math.Min(Settings.ExportFps, Math.Max(30, project.Meta.Fps));
                 var opts = new StudioExportOptions { ShortSide = int.TryParse(Settings.ExportResolution, out int ss) ? ss : 1080, Fps = fps, Crf = Settings.VideoCrf };
@@ -595,7 +602,7 @@ namespace SnipSnip
             {
                 Title = "Bild oder Video öffnen",
                 Filter = "Bilder, Videos und Projekte|*.snipsnip;meta.json;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v" +
-                         "|SnipSnip-Projekte|*.snipsnip|Bilder|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Videos|*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v|Alle Dateien|*.*"
+                         $"|{AppInfo.Name}-Projekte|*.snipsnip|Bilder|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Videos|*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v|Alle Dateien|*.*"
             };
             if (dlg.ShowDialog(owner) != true) return;
             OpenPath(dlg.FileName);
@@ -615,7 +622,7 @@ namespace SnipSnip
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Die Datei konnte nicht geöffnet werden:\n" + ex.Message, "SnipSnip");
+                MessageBox.Show("Die Datei konnte nicht geöffnet werden:\n" + ex.Message, AppInfo.Name);
             }
         }
 
@@ -657,23 +664,25 @@ namespace SnipSnip
             projectsWindow.Activate();
         }
 
-        /// <summary>.snipsnip-Dateien für den aktuellen Benutzer mit SnipSnip verknüpfen (ohne Administratorrechte).</summary>
+        /// <summary>.snipsnip-Dateien für den aktuellen Benutzer verknüpfen (ohne Administratorrechte). Im Testmodus nie.</summary>
         static void RegisterFileType()
         {
+            if (AppInfo.IsTestMode) return;
             try
             {
-                string? exe = Environment.ProcessPath;
-                if (exe == null || exe.StartsWith(Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return;
+                if (AppInfo.IsRunningFromTemp) return;
+                string exe = AppInfo.ExePath!;
+                string progId = $"{AppInfo.Name}.Project";
                 string command = $"\"{exe}\" \"%1\"";
-                using var cmdKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project\shell\open\command");
+                using var cmdKey = UserRegistry.Create($@"Software\Classes\{progId}\shell\open\command");
                 if (cmdKey.GetValue("") as string == command) return;
                 cmdKey.SetValue("", command);
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project"))
-                    k.SetValue("", "SnipSnip-Projekt");
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\SnipSnip.Project\DefaultIcon"))
+                using (var k = UserRegistry.Create($@"Software\Classes\{progId}"))
+                    k.SetValue("", $"{AppInfo.Name}-Projekt");
+                using (var k = UserRegistry.Create($@"Software\Classes\{progId}\DefaultIcon"))
                     k.SetValue("", $"\"{exe}\",0");
-                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ProjectArchive.Extension))
-                    k.SetValue("", "SnipSnip.Project");
+                using (var k = UserRegistry.Create(@"Software\Classes\" + ProjectArchive.Extension))
+                    k.SetValue("", progId);
                 SHChangeNotify(0x08000000 /* SHCNE_ASSOCCHANGED */, 0, IntPtr.Zero, IntPtr.Zero);
             }
             catch { /* nicht kritisch */ }
@@ -689,7 +698,7 @@ namespace SnipSnip
             var info = await FFmpeg.ProbeAsync(path);
             if (info.Width <= 0 || info.Duration <= TimeSpan.Zero)
             {
-                MessageBox.Show("Das Video konnte nicht gelesen werden.", "SnipSnip");
+                MessageBox.Show("Das Video konnte nicht gelesen werden.", AppInfo.Name);
                 return;
             }
             OpenStudio(StudioProject.Import(path, info));
@@ -746,7 +755,7 @@ namespace SnipSnip
                     "Ja – Einstellungen öffnen und Client-ID eintragen\n" +
                     "Nein – dieses Mal ohne Konto zu catbox.moe hochladen\n" +
                     "Abbrechen – nicht hochladen",
-                    "SnipSnip – Hochladen", MessageBoxButton.YesNoCancel, MessageBoxImage.Information);
+                    $"{AppInfo.Name} – Hochladen", MessageBoxButton.YesNoCancel, MessageBoxImage.Information);
                 if (r == MessageBoxResult.Yes) { ShowSettings(); return; }
                 if (r != MessageBoxResult.No) return;
                 provider = UploadProvider.Catbox;

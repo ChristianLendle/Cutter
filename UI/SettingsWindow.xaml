@@ -1,7 +1,7 @@
 <Window x:Class="SnipSnip.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SnipSnip – Einstellungen" Width="580" Height="760" MinWidth="480" MinHeight="420"
+        Title="Cutter – Einstellungen" Width="580" Height="760" MinWidth="480" MinHeight="420"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource FgBrush}"
         FontFamily="{StaticResource UiFont}" FontSize="13" WindowStartupLocation="CenterScreen"
         Icon="/Assets/app.ico" UseLayoutRounding="True">
@@ -177,7 +177,7 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock TextWrapping="Wrap">
-                            Claude und andere KI-Assistenten können SnipSnip über MCP steuern: Screenshots machen, Bereiche zensieren,
+                            Claude und andere KI-Assistenten können Cutter über MCP steuern: Screenshots machen, Bereiche zensieren,
                             Videos aufnehmen, im Studio gestalten, exportieren und hochladen.
                         </TextBlock>
                         <TextBlock Text="Claude Code" Margin="0,10,0,0"/>
@@ -197,7 +197,7 @@
                 <TextBlock Text="ALLGEMEIN" Style="{StaticResource SectionHeader}"/>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <CheckBox x:Name="AutostartCheck" Style="{StaticResource DarkCheck}" Content="SnipSnip mit Windows starten (im Tray)"/>
+                        <CheckBox x:Name="AutostartCheck" Style="{StaticResource DarkCheck}" Content="Cutter mit Windows starten (im Tray)"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

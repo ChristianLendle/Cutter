@@ -980,7 +980,7 @@ namespace SnipSnip
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Speichern fehlgeschlagen:\n" + ex.Message, "SnipSnip");
+                MessageBox.Show(this, "Speichern fehlgeschlagen:\n" + ex.Message, AppInfo.Name);
             }
         }
 
@@ -1073,7 +1073,7 @@ namespace SnipSnip
             if (dirty && undoStack.Count > 0)
             {
                 var r = MessageBox.Show(this, "Die Änderungen wurden noch nicht gespeichert, kopiert oder hochgeladen.\nTrotzdem schließen?",
-                    "SnipSnip", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                    AppInfo.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (r != MessageBoxResult.Yes) e.Cancel = true;
             }
             base.OnClosing(e);

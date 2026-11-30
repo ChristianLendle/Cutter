@@ -85,7 +85,7 @@ namespace SnipSnip
         /// <summary>Erzeugt gleichmäßig verteilte Vorschaubilder für die Zeitleiste.</summary>
         public static async Task<List<BitmapSource>> ThumbnailsAsync(string input, TimeSpan duration, int count, int height)
         {
-            string dir = Path.Combine(Path.GetTempPath(), "SnipSnip", $"export_thumbs_{Guid.NewGuid():N}");
+            string dir = Path.Combine(AppInfo.TempDir, $"export_thumbs_{Guid.NewGuid():N}");
             Directory.CreateDirectory(dir);
             try
             {
@@ -106,7 +106,7 @@ namespace SnipSnip
         /// <summary>Ein einzelnes Vorschaubild (für Toasts und den Upload-Verlauf).</summary>
         public static async Task<BitmapSource?> ThumbnailAsync(string input)
         {
-            string file = Path.Combine(Path.GetTempPath(), "SnipSnip", $"thumb_{Guid.NewGuid():N}.jpg");
+            string file = Path.Combine(AppInfo.TempDir, $"thumb_{Guid.NewGuid():N}.jpg");
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);

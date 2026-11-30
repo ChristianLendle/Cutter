@@ -1,7 +1,7 @@
 <Window x:Class="SnipSnip.EditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SnipSnip" Width="1200" Height="800" MinWidth="1000" MinHeight="480"
+        Title="Cutter" Width="1200" Height="800" MinWidth="1000" MinHeight="480"
         Background="{StaticResource WindowBrush}" Foreground="{StaticResource FgBrush}"
         FontFamily="{StaticResource UiFont}" WindowStartupLocation="CenterScreen"
         Icon="/Assets/app.ico" AllowDrop="True" UseLayoutRounding="True">

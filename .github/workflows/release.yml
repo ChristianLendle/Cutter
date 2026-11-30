@@ -29,6 +29,9 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
           "Version: $v"
 
+      - name: Unit- und Komponententests
+        run: dotnet test tests/Cutter.Tests/Cutter.Tests.csproj -c Release --blame-hang-timeout 3m
+
       - name: Publish
         shell: pwsh
         run: |
@@ -38,16 +41,16 @@ jobs:
 
           # Eigenständig (keine .NET-Installation nötig)
           foreach ($rid in 'win-x64', 'win-arm64') {
-            dotnet publish @common -r $rid --self-contained true `
+            dotnet publish Cutter.csproj @common -r $rid --self-contained true `
               -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o "out/$rid"
             if ($LASTEXITCODE -ne 0) { throw "publish $rid failed" }
-            Compress-Archive -Path "out/$rid/SnipSnip.exe" -DestinationPath "dist/SnipSnip-$v-$rid.zip"
+            Compress-Archive -Path "out/$rid/Cutter.exe" -DestinationPath "dist/Cutter-$v-$rid.zip"
           }
 
           # Klein (benötigt die .NET 10 Desktop Runtime)
-          dotnet publish @common -r win-x64 --self-contained false -o out/fd
+          dotnet publish Cutter.csproj @common -r win-x64 --self-contained false -o out/fd
           if ($LASTEXITCODE -ne 0) { throw 'publish framework-dependent failed' }
-          Compress-Archive -Path out/fd/SnipSnip.exe -DestinationPath "dist/SnipSnip-$v-win-x64-requires-dotnet10.zip"
+          Compress-Archive -Path out/fd/Cutter.exe -DestinationPath "dist/Cutter-$v-win-x64-requires-dotnet10.zip"
 
           Get-ChildItem dist/*.zip | ForEach-Object {
             "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)"
@@ -57,7 +60,7 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: SnipSnip ${{ steps.version.outputs.version }}
+          name: Cutter ${{ steps.version.outputs.version }}
           files: dist/*
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}

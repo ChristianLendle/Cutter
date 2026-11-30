@@ -22,8 +22,7 @@ namespace SnipSnip
 
         public bool CopyToClipboard { get; set; } = true;
         public bool AutoSave { get; set; }
-        public string SaveFolder { get; set; } =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SnipSnip");
+        public string SaveFolder { get; set; } = AppInfo.DefaultPicturesDir;
         public string ImageFormat { get; set; } = "png";
 
         public UploadProvider Provider { get; set; } = UploadProvider.Imgur;
@@ -62,13 +61,11 @@ namespace SnipSnip
         public Dictionary<string, StudioStyle> StudioPresets { get; set; } = new();
         public string ExportResolution { get; set; } = "1080";
         public int ExportFps { get; set; } = 60;
-        public string VideoFolder { get; set; } =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "SnipSnip");
+        public string VideoFolder { get; set; } = AppInfo.DefaultVideosDir;
         /// <summary>Optionaler fester Pfad zu ffmpeg.exe (leer = automatisch suchen).</summary>
         public string FfmpegPath { get; set; } = "";
 
-        public static string DataDir =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SnipSnip");
+        public static string DataDir => AppInfo.DataDir;
 
         static string FilePath => Path.Combine(DataDir, "settings.json");
 

@@ -95,7 +95,7 @@ namespace SnipSnip
         void UpdateTitle()
         {
             ProjectName.Text = p.Name;
-            Title = $"SnipSnip Studio – {p.Name}";
+            Title = $"{AppInfo.Name} Studio – {p.Name}";
         }
 
         public void Rename(string name)
@@ -148,7 +148,7 @@ namespace SnipSnip
             var dlg = new SaveFileDialog
             {
                 Title = "Projekt als Datei speichern",
-                Filter = $"SnipSnip-Projekt (*{ProjectArchive.Extension})|*{ProjectArchive.Extension}",
+                Filter = $"{AppInfo.Name}-Projekt (*{ProjectArchive.Extension})|*{ProjectArchive.Extension}",
                 FileName = project.FileName + ProjectArchive.Extension,
                 AddExtension = true
             };
@@ -169,7 +169,7 @@ namespace SnipSnip
                     toast.SetProgress(true);
                 }));
                 long mb = new FileInfo(file).Length / 1024 / 1024;
-                toast.Update("Projekt gespeichert", $"{IOPath.GetFileName(file)}  ·  {mb} MB – mit „Öffnen“ in SnipSnip wieder laden.",
+                toast.Update("Projekt gespeichert", $"{IOPath.GetFileName(file)}  ·  {mb} MB – mit „Öffnen“ in {AppInfo.Name} wieder laden.",
                     () => App.OpenFolder(file, true), 8, ("Ordner öffnen", () => App.OpenFolder(file, true)));
             }
             catch (Exception ex)
@@ -1469,9 +1469,9 @@ namespace SnipSnip
             string ext = exportGif ? "gif" : "mp4";
             if (target == null)
             {
-                string dir = IOPath.Combine(IOPath.GetTempPath(), "SnipSnip", $"export_{Guid.NewGuid():N}");
+                string dir = IOPath.Combine(AppInfo.TempDir, $"export_{Guid.NewGuid():N}");
                 Directory.CreateDirectory(dir);
-                target = IOPath.Combine(dir, $"SnipSnip_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.{ext}");
+                target = IOPath.Combine(dir, ImageUtil.DefaultFileName(ext));
             }
             exportCts = new CancellationTokenSource();
             ExportProgress.Visibility = Visibility.Visible;
@@ -1494,7 +1494,7 @@ namespace SnipSnip
             catch (Exception ex)
             {
                 try { File.Delete(target); } catch { }
-                MessageBox.Show(this, ex.Message, "SnipSnip – Export fehlgeschlagen", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, ex.Message, $"{AppInfo.Name} – Export fehlgeschlagen", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return null;
             }
             finally

@@ -15,7 +15,7 @@ namespace SnipSnip
         static HttpClient CreateClient()
         {
             var c = new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-            c.DefaultRequestHeaders.UserAgent.ParseAdd("SnipSnip/1.0");
+            c.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.Name}/1.0");
             return c;
         }
 
@@ -53,7 +53,7 @@ namespace SnipSnip
             file.Headers.ContentType = new MediaTypeHeaderValue(mime);
             content.Add(file, mime.StartsWith("video/") ? "video" : "image", fileName);
             content.Add(new StringContent("file"), "type");
-            content.Add(new StringContent("SnipSnip"), "title");
+            content.Add(new StringContent(AppInfo.Name), "title");
 
             using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.imgur.com/3/upload") { Content = content };
             req.Headers.Authorization = new AuthenticationHeaderValue("Client-ID", id);

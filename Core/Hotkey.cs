@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Input;
 using System.Windows.Interop;
-using Microsoft.Win32;
 
 namespace SnipSnip
 {
@@ -17,7 +16,7 @@ namespace SnipSnip
 
         public HotkeyManager()
         {
-            var p = new HwndSourceParameters("SnipSnipHotkeySink")
+            var p = new HwndSourceParameters($"{AppInfo.Name}HotkeySink")
             {
                 WindowStyle = 0,
                 Width = 0,
@@ -101,18 +100,28 @@ namespace SnipSnip
 
     internal static class Autostart
     {
-        const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        internal const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         public static void Set(bool enabled)
         {
             try
             {
-                using var key = Registry.CurrentUser.OpenSubKey(RunKey, true);
-                if (key == null) return;
-                if (enabled) key.SetValue("SnipSnip", $"\"{Environment.ProcessPath}\" --tray");
-                else key.DeleteValue("SnipSnip", false);
+                using var key = UserRegistry.Create(RunKey);
+                key.DeleteValue(AppInfo.LegacyName, false); // SnipSnip-Eintrag ersetzen
+                if (enabled) key.SetValue(AppInfo.Name, $"\"{AppInfo.ExePath}\" --tray");
+                else key.DeleteValue(AppInfo.Name, false);
             }
             catch { }
+        }
+
+        public static bool IsEnabled(string valueName)
+        {
+            try
+            {
+                using var key = UserRegistry.Open(RunKey);
+                return key?.GetValue(valueName) != null;
+            }
+            catch { return false; }
         }
     }
 }

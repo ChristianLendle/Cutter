@@ -85,14 +85,14 @@ namespace SnipSnip
             }
         }
 
-        public static string DefaultFileName(string ext) => $"SnipSnip_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.{ext}";
+        public static string DefaultFileName(string ext) => $"{AppInfo.Name}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.{ext}";
 
         /// <summary>Speichert ohne Dialog im konfigurierten Ordner.</summary>
         public static string SaveToFolder(BitmapSource b)
         {
             var s = App.Settings;
             string folder = string.IsNullOrWhiteSpace(s.SaveFolder)
-                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SnipSnip")
+                ? AppInfo.DefaultPicturesDir
                 : s.SaveFolder;
             Directory.CreateDirectory(folder);
             string ext = s.ImageFormat == "jpg" ? "jpg" : "png";

@@ -89,7 +89,7 @@ namespace SnipSnip
             input.Start();
             StudioProject.SaveMeta(dir, meta);
 
-            thread = new Thread(CaptureLoop) { IsBackground = true, Name = "SnipSnip.Recorder", Priority = ThreadPriority.AboveNormal };
+            thread = new Thread(CaptureLoop) { IsBackground = true, Name = $"{AppInfo.Name}.Recorder", Priority = ThreadPriority.AboveNormal };
             thread.Start();
             flushTimer = new System.Threading.Timer(_ => Flush(), null, 2000, 2000);
         }
@@ -323,7 +323,7 @@ namespace SnipSnip
         {
             try
             {
-                var root = new DirectoryInfo(Path.Combine(Path.GetTempPath(), "SnipSnip"));
+                var root = new DirectoryInfo(Path.Combine(AppInfo.TempDir));
                 if (!root.Exists) return;
                 foreach (var d in root.GetDirectories("rec_*").Concat(root.GetDirectories("export_*")))
                     if (d.CreationTime < DateTime.Now.AddDays(-2))

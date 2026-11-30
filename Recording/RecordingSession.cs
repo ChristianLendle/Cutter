@@ -207,7 +207,7 @@ namespace SnipSnip
     {
         public SpeakerNotesWindow(Rect region)
         {
-            Title = "SnipSnip Notizen";
+            Title = $"{AppInfo.Name} Notizen";
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
