@@ -77,9 +77,9 @@ namespace SnipSnip
         public void Start()
         {
             running = true;
-            poller = new Thread(Poll) { IsBackground = true, Name = "SnipSnip.Input", Priority = ThreadPriority.AboveNormal };
+            poller = new Thread(Poll) { IsBackground = true, Name = $"{AppInfo.Name}.Input", Priority = ThreadPriority.AboveNormal };
             poller.Start();
-            hookThread = new Thread(HookLoop) { IsBackground = true, Name = "SnipSnip.KeyHook" };
+            hookThread = new Thread(HookLoop) { IsBackground = true, Name = $"{AppInfo.Name}.KeyHook" };
             hookThread.Start();
         }
 

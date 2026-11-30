@@ -89,7 +89,7 @@ namespace SnipSnip
             input.Start();
             StudioProject.SaveMeta(dir, meta);
 
-            thread = new Thread(CaptureLoop) { IsBackground = true, Name = "SnipSnip.Recorder", Priority = ThreadPriority.AboveNormal };
+            thread = new Thread(CaptureLoop) { IsBackground = true, Name = $"{AppInfo.Name}.Recorder", Priority = ThreadPriority.AboveNormal };
             thread.Start();
             flushTimer = new System.Threading.Timer(_ => Flush(), null, 2000, 2000);
         }

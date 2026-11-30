@@ -31,7 +31,7 @@ jobs:
 
       - name: End-to-End-Tests
         env:
-          CUTTER_EXE: ${{ github.workspace }}\bin\Release\net10.0-windows\SnipSnip.exe
+          CUTTER_EXE: ${{ github.workspace }}\bin\Release\net10.0-windows\Cutter.exe
           CUTTER_E2E_EVIDENCE: ${{ github.workspace }}\artifacts\e2e
         run: >
           dotnet test tests/Cutter.E2E/Cutter.E2E.csproj -c Release --no-build
@@ -43,7 +43,7 @@ jobs:
         shell: pwsh
         run: |
           $out = Join-Path $PWD 'artifacts/docs'
-          $p = Start-Process 'bin/Release/net10.0-windows/SnipSnip.exe' -ArgumentList '--render-docs', "`"$out`"" -PassThru
+          $p = Start-Process 'bin/Release/net10.0-windows/Cutter.exe' -ArgumentList '--render-docs', "`"$out`"" -PassThru
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'Rendering timed out' }
           if ($p.ExitCode -ne 0) {
             Get-Content (Join-Path $out 'render-error.txt') -ErrorAction SilentlyContinue
@@ -54,7 +54,7 @@ jobs:
       # Eigenständige EXE (keine .NET-Installation nötig) zum Testen des PRs.
       - name: Publish test build
         run: >
-          dotnet publish SnipSnip.csproj -c Release -r win-x64 --self-contained true
+          dotnet publish Cutter.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
           -o artifacts/build
 

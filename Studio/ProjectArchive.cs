@@ -114,7 +114,7 @@ namespace SnipSnip
             return await Task.Run(() =>
             {
                 using var zip = ZipFile.OpenRead(file);
-                if (zip.GetEntry("meta.json") == null) throw new InvalidDataException("Das ist keine SnipSnip-Projektdatei.");
+                if (zip.GetEntry("meta.json") == null) throw new InvalidDataException($"Das ist keine {AppInfo.Name}-Projektdatei.");
 
                 string baseName = Path.Combine(StudioProject.ProjectsRoot, StudioProject.SafeFileName(Path.GetFileNameWithoutExtension(file)));
                 string dir = baseName;

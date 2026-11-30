@@ -21,7 +21,7 @@ namespace SnipSnip
     /// <summary>
     /// MCP-Server (Model Context Protocol) über stdin/stdout: KI-Assistenten wie Claude können damit Screenshots machen,
     /// Bilder zensieren, Bildschirmvideos aufnehmen, Studio-Projekte bearbeiten, exportieren und hochladen.
-    /// Start: <c>SnipSnip.exe --mcp</c> (läuft als eigener Prozess neben der Tray-Instanz).
+    /// Start: <c>Cutter.exe --mcp</c> (läuft als eigener Prozess neben der Tray-Instanz).
     /// </summary>
     internal sealed class McpServer
     {
@@ -79,7 +79,7 @@ namespace SnipSnip
                     await server.CleanupAsync();
                     app.Shutdown(0);
                 });
-            }) { IsBackground = true, Name = "SnipSnip.Mcp" }.Start();
+            }) { IsBackground = true, Name = $"{AppInfo.Name}.Mcp" }.Start();
         }
 
         // ================================================================== JSON-RPC
@@ -137,12 +137,12 @@ namespace SnipSnip
                 ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
                 ["serverInfo"] = new JsonObject
                 {
-                    ["name"] = "snipsnip",
-                    ["title"] = "SnipSnip",
+                    ["name"] = "cutter",
+                    ["title"] = AppInfo.Name,
                     ["version"] = typeof(McpServer).Assembly.GetName().Version?.ToString(3) ?? "1.0"
                 },
                 ["instructions"] =
-                    "SnipSnip captures the Windows desktop. Use take_screenshot to see the screen (returns the image), " +
+                    "Cutter captures the Windows desktop. Use take_screenshot to see the screen (returns the image), " +
                     "censor_image to redact sensitive areas before sharing, start_recording/stop_recording for screen videos. " +
                     "Recordings become Studio projects: inspect with get_project, change style, texts, zooms and cuts with edit_project, " +
                     "check the look with render_frame and produce the video with export_project. Coordinates are physical screen pixels; " +
@@ -275,7 +275,7 @@ namespace SnipSnip
                 "Captures the screen, a monitor, a window or a region. Saves a PNG (path in the result) and returns the image so you can see it.",
                 Schema(Array.Empty<string>(), TargetProps().Concat(new[]
                 {
-                    ("save", Prop("boolean", "Save to the SnipSnip pictures folder (default true); otherwise a temporary file is used.")),
+                    ("save", Prop("boolean", "Save to the Cutter pictures folder (default true); otherwise a temporary file is used.")),
                     ("max_width", Prop("integer", "Maximum width of the returned preview image (default 1568). The saved file keeps full resolution."))
                 }).ToArray()), TakeScreenshotAsync),
 
@@ -301,15 +301,15 @@ namespace SnipSnip
                 "Uploads an image, GIF or MP4 (max. 200 MB) to Imgur or catbox.moe and returns the public link. Only use when the user wants to share publicly.",
                 Schema(new[] { "path" },
                     ("path", Prop("string", "File to upload.")),
-                    ("provider", Prop("string", "Default: the provider configured in SnipSnip.", "imgur", "catbox"))), UploadAsync),
+                    ("provider", Prop("string", "Default: the provider configured in Cutter.", "imgur", "catbox"))), UploadAsync),
 
             new Tool("start_recording", "Start screen recording",
                 "Starts a screen video recording (cursor, clicks and keys are captured separately for the Studio). A red frame marks the recorded area. " +
                 "If duration_seconds is given, waits and stops automatically (returns like stop_recording).",
                 Schema(Array.Empty<string>(), TargetProps().Concat(new[]
                 {
-                    ("system_audio", Prop("boolean", "Record system sound (default: SnipSnip setting).")),
-                    ("microphone", Prop("boolean", "Record the microphone (default: SnipSnip setting).")),
+                    ("system_audio", Prop("boolean", "Record system sound (default: Cutter setting).")),
+                    ("microphone", Prop("boolean", "Record the microphone (default: Cutter setting).")),
                     ("duration_seconds", Prop("number", "Optional: stop automatically after this many seconds (max. 600).")),
                     ("export", Prop("boolean", "With duration_seconds: export an MP4 afterwards (default true)."))
                 }).ToArray()), StartRecordingAsync),
@@ -402,18 +402,18 @@ namespace SnipSnip
                     ("project", Prop("string", "Project folder, project name or 'latest'.")),
                     ("format", Prop("string", "Default mp4.", "mp4", "gif")),
                     ("resolution", Prop("integer", "Short side in pixels: 480, 720, 1080 (default), 1440 or 2160.")),
-                    ("fps", Prop("integer", "30 or 60 (default: SnipSnip setting).")),
-                    ("output", Prop("string", "Target file; default in the SnipSnip videos folder."))), ExportProjectAsync),
+                    ("fps", Prop("integer", "30 or 60 (default: Cutter setting).")),
+                    ("output", Prop("string", "Target file; default in the Cutter videos folder."))), ExportProjectAsync),
 
             new Tool("save_project_file", "Save project as file",
                 "Packs a Studio project (recording, audio, webcam, edits and referenced files) into one .snipsnip file to back it up or share it. " +
-                "Open it again with open_in_snipsnip.",
+                "Open it again with open_in_cutter.",
                 Schema(new[] { "project" },
                     ("project", Prop("string", "Project folder, project name or 'latest'.")),
-                    ("output", Prop("string", "Target .snipsnip file; default in the SnipSnip videos folder."))), SaveProjectFileAsync),
+                    ("output", Prop("string", "Target .snipsnip file; default in the Cutter videos folder."))), SaveProjectFileAsync),
 
-            new Tool("open_in_snipsnip", "Open in SnipSnip",
-                "Opens a Studio project in the Studio, a .snipsnip project file, an image in the editor or a video for import – in the running SnipSnip app.",
+            new Tool("open_in_cutter", "Open in Cutter",
+                "Opens a Studio project in the Studio, a .snipsnip project file, an image in the editor or a video for import – in the running Cutter app.",
                 Schema(new[] { "path" }, ("path", Prop("string", "Project folder ('latest' allowed), .snipsnip file, image or video file."))), (a, _) => Task.FromResult(OpenInApp(a)))
         };
 
@@ -622,7 +622,7 @@ namespace SnipSnip
                 _ => App.Settings.Provider
             };
             if (provider == UploadProvider.Imgur && string.IsNullOrWhiteSpace(App.Settings.ImgurClientId))
-                throw new InvalidOperationException("No Imgur client ID is configured in SnipSnip. Ask the user to add one in the settings, or use provider='catbox'.");
+                throw new InvalidOperationException("No Imgur client ID is configured in Cutter. Ask the user to add one in the settings, or use provider='catbox'.");
             var data = await File.ReadAllBytesAsync(path);
             var res = await Uploader.UploadAsync(data, provider, Path.GetFileName(path));
             string name = Uploader.Name(provider);
@@ -635,7 +635,7 @@ namespace SnipSnip
         async Task<JsonObject> StartRecordingAsync(JsonObject a, Call call)
         {
             if (recorder != null) throw new InvalidOperationException("A recording is already running. Call stop_recording first.");
-            if (!FFmpeg.IsAvailable) throw new InvalidOperationException("FFmpeg is missing. Open SnipSnip once and start a video recording – it offers to download FFmpeg (or: winget install Gyan.FFmpeg).");
+            if (!FFmpeg.IsAvailable) throw new InvalidOperationException("FFmpeg is missing. Open Cutter once and start a video recording – it offers to download FFmpeg (or: winget install Gyan.FFmpeg).");
             var (rect, label) = await ResolveTargetAsync(a, forRecording: true);
 
             var s = App.Settings; // nur im Speicher dieses Prozesses, wird nicht gespeichert
@@ -989,7 +989,7 @@ namespace SnipSnip
             return Result(TextContent($"Saved project file: {output} ({new FileInfo(output).Length / 1024.0 / 1024.0:0.0} MB)"));
         }
 
-        // ---------------------------------------------------------------- An die SnipSnip-App übergeben
+        // ---------------------------------------------------------------- An die Cutter-App übergeben
 
         static JsonObject OpenInApp(JsonObject a)
         {
@@ -1010,7 +1010,7 @@ namespace SnipSnip
             {
                 Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { ArgumentList = { path }, UseShellExecute = false });
             }
-            return Result(TextContent($"Opened in SnipSnip: {path}"));
+            return Result(TextContent($"Opened in {AppInfo.Name}: {path}"));
         }
 
         // ---------------------------------------------------------------- Win32

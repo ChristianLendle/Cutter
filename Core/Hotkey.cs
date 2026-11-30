@@ -16,7 +16,7 @@ namespace SnipSnip
 
         public HotkeyManager()
         {
-            var p = new HwndSourceParameters("SnipSnipHotkeySink")
+            var p = new HwndSourceParameters($"{AppInfo.Name}HotkeySink")
             {
                 WindowStyle = 0,
                 Width = 0,

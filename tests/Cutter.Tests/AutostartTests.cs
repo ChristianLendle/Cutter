@@ -45,6 +45,15 @@ namespace Cutter.Tests
         }
 
         [Fact]
+        public void Set_replaces_a_legacy_SnipSnip_value()
+        {
+            using (var k = UserRegistry.Create(Autostart.RunKey)) k.SetValue("SnipSnip", "\"C:\\alt\\SnipSnip.exe\" --tray");
+            Autostart.Set(true);
+            Assert.False(Autostart.IsEnabled("SnipSnip"));
+            Assert.True(Autostart.IsEnabled("Cutter"));
+        }
+
+        [Fact]
         public void The_real_run_key_is_never_touched()
         {
             object? Read() { using var k = Registry.CurrentUser.OpenSubKey(Autostart.RunKey); return k?.GetValue(AppInfo.Name); }

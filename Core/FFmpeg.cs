@@ -62,7 +62,7 @@ namespace SnipSnip
         public static async Task DownloadAsync(IProgress<(long Done, long? Total)> progress, CancellationToken ct)
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("SnipSnip/1.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"{AppInfo.Name}/1.0");
 
             string sums = await http.GetStringAsync(BuildsUrl + "checksums.sha256", ct);
             string? expected = sums.Split('\n')

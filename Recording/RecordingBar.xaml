@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent" Topmost="True"
         ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" SizeToContent="WidthAndHeight"
-        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True" Title="SnipSnip Aufnahme">
+        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True" Title="Cutter Aufnahme">
     <Border x:Name="Bar" Margin="12" Background="#F51D1D22" CornerRadius="12" BorderBrush="#33FFFFFF" BorderThickness="1"
             Padding="10,5,6,5" MouseLeftButtonDown="Bar_MouseDown" Cursor="SizeAll">
         <Border.Effect>

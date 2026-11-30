@@ -258,7 +258,7 @@ namespace SnipSnip
                 }
                 it.Renamed(name);
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "SnipSnip – Umbenennen"); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, $"{AppInfo.Name} – Umbenennen"); }
         }
 
         async void SaveFile_Click(object sender, RoutedEventArgs e)
@@ -279,11 +279,11 @@ namespace SnipSnip
             if (Selected is not { } it) return;
             if (StudioWindow.Find(it.Dir) != null)
             {
-                MessageBox.Show(this, "Das Projekt ist gerade im Studio geöffnet. Bitte zuerst das Studio-Fenster schließen.", "SnipSnip");
+                MessageBox.Show(this, "Das Projekt ist gerade im Studio geöffnet. Bitte zuerst das Studio-Fenster schließen.", AppInfo.Name);
                 return;
             }
             if (MessageBox.Show(this, $"„{it.Title}“ in den Papierkorb verschieben?\n\nAufnahme, Ton und alle Bearbeitungen des Projekts werden entfernt. " +
-                                      "Bereits exportierte Videos bleiben erhalten.", "SnipSnip – Projekt löschen",
+                                      "Bereits exportierte Videos bleiben erhalten.", $"{AppInfo.Name} – Projekt löschen",
                     MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
             try
             {
@@ -291,12 +291,12 @@ namespace SnipSnip
                     Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin));
                 await ReloadAsync();
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "SnipSnip – Löschen fehlgeschlagen"); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, $"{AppInfo.Name} – Löschen fehlgeschlagen"); }
         }
 
         void OpenFile_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new OpenFileDialog { Title = "Projektdatei öffnen", Filter = $"SnipSnip-Projekt (*{ProjectArchive.Extension})|*{ProjectArchive.Extension}" };
+            var dlg = new OpenFileDialog { Title = "Projektdatei öffnen", Filter = $"{AppInfo.Name}-Projekt (*{ProjectArchive.Extension})|*{ProjectArchive.Extension}" };
             if (dlg.ShowDialog(this) == true) App.Instance.OpenPath(dlg.FileName);
         }
 

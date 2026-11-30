@@ -6,9 +6,9 @@ namespace Cutter.E2E
 {
     internal static class AppUnderTest
     {
-        public const string ExeName = "SnipSnip.exe";          // Task 10: "Cutter.exe"
-        public const string OverlayTitle = "SnipSnip Auswahl"; // Task 10: "Cutter Auswahl"
-        public const string EditorTitle = "SnipSnip";          // Task 10: "Cutter"
+        public const string ExeName = "Cutter.exe";
+        public const string OverlayTitle = "Cutter Auswahl";
+        public const string EditorTitle = "Cutter";
 
         /// <summary>CUTTER_EXE oder die zuletzt gebaute EXE unter bin/{Debug,Release}/net10.0-windows im Repo.</summary>
         public static string ExePath

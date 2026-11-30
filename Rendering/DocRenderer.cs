@@ -15,7 +15,7 @@ namespace SnipSnip
 {
     /// <summary>
     /// Rendert die README-Bilder aus den echten UI-Komponenten über einen künstlichen Demo-Desktop.
-    /// Aufruf: SnipSnip.exe --render-docs &lt;ordner&gt;
+    /// Aufruf: Cutter.exe --render-docs &lt;ordner&gt;
     /// </summary>
     internal static class DocRenderer
     {
@@ -130,7 +130,7 @@ namespace SnipSnip
             ed.DocsText(new Point(chart.X + 14 * s, chart.Y + 40 * s), "Bitte prüfen!", Red, 15 * s, true);
 
             BitmapSource? export = null;
-            var shot = Rasterize(Framed(root, "SnipSnip", 1200, 760, wallpaper), 1280, 840, () => export = ed.RenderImage());
+            var shot = Rasterize(Framed(root, "Cutter", 1200, 760, wallpaper), 1280, 840, () => export = ed.RenderImage());
             annotated = export!;
             ed.DocsClose();
             return shot;
@@ -333,7 +333,7 @@ namespace SnipSnip
                 var preview = RenderStudioFrame(p, screen, 720, 10.0);
                 int zoomIdx = p.Edits.Zooms.FindIndex(z => z.Start <= 10 && z.End >= 10);
                 var root = Detach(win, close: false);
-                var shot = Rasterize(Framed(root, $"SnipSnip Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
+                var shot = Rasterize(Framed(root, $"Cutter Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
                     () => win.DocsSetup(preview, thumbs, "background", TrackKind.Zoom, zoomIdx, 10.0));
                 Save(shot, outDir, "studio.png");
                 win.Close();
@@ -344,7 +344,7 @@ namespace SnipSnip
                 p.Edits.Style.SystemVolume = 0.6;
                 var winA = new StudioWindow(p);
                 var rootA = Detach(winA, close: false);
-                var shotA = Rasterize(Framed(rootA, $"SnipSnip Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
+                var shotA = Rasterize(Framed(rootA, $"Cutter Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
                     () => winA.DocsSetup(preview, thumbs, "audio", TrackKind.Audio, (int)AudioTrackId.Mic, 10.0));
                 Save(shotA, outDir, "studio-audio.png");
                 winA.Close();
@@ -368,7 +368,7 @@ namespace SnipSnip
                 var win2 = new StudioWindow(p);
                 var preview2 = RenderStudioFrame(p, screen, 720, 1.4);
                 var root2 = Detach(win2, close: false);
-                var shot2 = Rasterize(Framed(root2, $"SnipSnip Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
+                var shot2 = Rasterize(Framed(root2, $"Cutter Studio – {p.Name}", 1440, 880, wallpaper), 1520, 960,
                     () => win2.DocsSetup(preview2, thumbs, "effects", TrackKind.Text, 0, 1.4));
                 Save(shot2, outDir, "studio-effects-ui.png");
                 win2.Close();
@@ -400,7 +400,7 @@ namespace SnipSnip
                     }
                     var pw = new ProjectsWindow();
                     var root3 = Detach(pw, close: false);
-                    var shot3 = Rasterize(Framed(root3, "SnipSnip – Projekte", 1080, 640, wallpaper), 1160, 720, pw.DocsLoad);
+                    var shot3 = Rasterize(Framed(root3, "Cutter – Projekte", 1080, 640, wallpaper), 1160, 720, pw.DocsLoad);
                     Save(shot3, outDir, "projects.png");
                     pw.Close();
                 }
@@ -419,7 +419,7 @@ namespace SnipSnip
         static BitmapSource RenderSettings(BitmapSource wallpaper)
         {
             var root = Detach(new SettingsWindow());
-            var framed = Framed(root, "SnipSnip – Einstellungen", 580, 1150, wallpaper, 40);
+            var framed = Framed(root, "Cutter – Einstellungen", 580, 1150, wallpaper, 40);
             return Rasterize(framed, 660, 1230);
         }
 

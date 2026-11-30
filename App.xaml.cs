@@ -156,13 +156,13 @@ namespace SnipSnip
             {
                 while (signal.WaitOne() && !exiting)
                     Dispatcher.InvokeAsync(OnSignal);
-            }) { IsBackground = true, Name = "SnipSnip.Signal" }.Start();
+            }) { IsBackground = true, Name = $"{AppInfo.Name}.Signal" }.Start();
 
             DispatcherUnhandledException += (_, a) =>
             {
                 a.Handled = true;
                 if (AppInfo.IsTestMode) { TestMode.LogCrash("Dispatcher", a.Exception); return; }
-                MessageBox.Show(a.Exception.Message, "SnipSnip – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(a.Exception.Message, $"{AppInfo.Name} – Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
             };
             if (AppInfo.IsTestMode)
             {
@@ -189,7 +189,7 @@ namespace SnipSnip
             else if (e.Args.Contains("--capture"))
                 StartCapture();
             else if (!e.Args.Contains("--tray"))
-                Toast.Notify("SnipSnip ist bereit",
+                Toast.Notify($"{AppInfo.Name} ist bereit",
                     ok ? $"Drücke {HotkeyDisplay} für eine neue Aufnahme – oder klicke auf das Tray-Symbol."
                        : $"{HotkeyDisplay} ist bereits von einem anderen Programm belegt. Bitte in den Einstellungen ein anderes Kürzel wählen.",
                     null, ok ? null : ShowSettings, 6);
@@ -218,9 +218,9 @@ namespace SnipSnip
         void RenderDocsAndExit(string outDir)
         {
             // Deterministisch und ohne persönliche Daten (Benutzername im Pfad); Benutzer-Einstellungen bleiben unberührt
-            Settings = new AppSettings { SaveFolder = @"C:\Users\Du\Pictures\SnipSnip", VideoFolder = @"C:\Users\Du\Videos\SnipSnip" };
+            Settings = new AppSettings { SaveFolder = @"C:\Users\Du\Pictures\Cutter", VideoFolder = @"C:\Users\Du\Videos\Cutter" };
             FFmpeg.DocsOverride = @"C:\Program Files\ffmpeg\bin\ffmpeg.exe";
-            SettingsWindow.DocsExePath = @"C:\Program Files\SnipSnip\SnipSnip.exe";
+            SettingsWindow.DocsExePath = @"C:\Program Files\Cutter\Cutter.exe";
             AudioDevices.DocsOverride = new() { ("docs-usb", "Mikrofon (USB Audio)"), ("docs-headset", "Headset (Bluetooth)") };
             // Watchdog: in der CI darf ein hängender Dialog o. Ä. den Build nicht blockieren
             new Thread(() => { Thread.Sleep(TimeSpan.FromMinutes(2)); Environment.Exit(2); }) { IsBackground = true }.Start();
@@ -333,7 +333,7 @@ namespace SnipSnip
 
         void UpdateTrayText()
         {
-            if (tray != null) tray.Text = $"SnipSnip – {HotkeyDisplay} für neue Aufnahme";
+            if (tray != null) tray.Text = $"{AppInfo.Name} – {HotkeyDisplay} für neue Aufnahme";
             if (captureItem != null) captureItem.Text = $"Neue Aufnahme   ({HotkeyDisplay})";
         }
 
@@ -601,7 +601,7 @@ namespace SnipSnip
             {
                 Title = "Bild oder Video öffnen",
                 Filter = "Bilder, Videos und Projekte|*.snipsnip;meta.json;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp;*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v" +
-                         "|SnipSnip-Projekte|*.snipsnip|Bilder|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Videos|*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v|Alle Dateien|*.*"
+                         $"|{AppInfo.Name}-Projekte|*.snipsnip|Bilder|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Videos|*.mp4;*.mov;*.mkv;*.webm;*.avi;*.wmv;*.m4v|Alle Dateien|*.*"
             };
             if (dlg.ShowDialog(owner) != true) return;
             OpenPath(dlg.FileName);
@@ -621,7 +621,7 @@ namespace SnipSnip
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Die Datei konnte nicht geöffnet werden:\n" + ex.Message, "SnipSnip");
+                MessageBox.Show("Die Datei konnte nicht geöffnet werden:\n" + ex.Message, AppInfo.Name);
             }
         }
 
@@ -697,7 +697,7 @@ namespace SnipSnip
             var info = await FFmpeg.ProbeAsync(path);
             if (info.Width <= 0 || info.Duration <= TimeSpan.Zero)
             {
-                MessageBox.Show("Das Video konnte nicht gelesen werden.", "SnipSnip");
+                MessageBox.Show("Das Video konnte nicht gelesen werden.", AppInfo.Name);
                 return;
             }
             OpenStudio(StudioProject.Import(path, info));
@@ -754,7 +754,7 @@ namespace SnipSnip
                     "Ja – Einstellungen öffnen und Client-ID eintragen\n" +
                     "Nein – dieses Mal ohne Konto zu catbox.moe hochladen\n" +
                     "Abbrechen – nicht hochladen",
-                    "SnipSnip – Hochladen", MessageBoxButton.YesNoCancel, MessageBoxImage.Information);
+                    $"{AppInfo.Name} – Hochladen", MessageBoxButton.YesNoCancel, MessageBoxImage.Information);
                 if (r == MessageBoxResult.Yes) { ShowSettings(); return; }
                 if (r != MessageBoxResult.No) return;
                 provider = UploadProvider.Catbox;

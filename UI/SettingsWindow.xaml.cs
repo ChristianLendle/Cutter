@@ -229,12 +229,12 @@ namespace SnipSnip
         /// <summary>Pfad zur EXE für die MCP-Konfiguration (für die README-Bilder neutral).</summary>
         internal static string? DocsExePath;
 
-        static string ExePath => DocsExePath ?? System.Environment.ProcessPath ?? "SnipSnip.exe";
+        static string ExePath => DocsExePath ?? System.Environment.ProcessPath ?? "Cutter.exe";
 
-        static string McpCommand => $"claude mcp add snipsnip -- \"{ExePath}\" --mcp";
+        static string McpCommand => $"claude mcp add cutter -- \"{ExePath}\" --mcp";
 
         static string McpJson =>
-            "{\n  \"mcpServers\": {\n    \"snipsnip\": {\n      \"command\": " + System.Text.Json.JsonSerializer.Serialize(ExePath) +
+            "{\n  \"mcpServers\": {\n    \"cutter\": {\n      \"command\": " + System.Text.Json.JsonSerializer.Serialize(ExePath) +
             ",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}";
 
         void McpCopyCommand_Click(object sender, RoutedEventArgs e)
@@ -302,7 +302,7 @@ namespace SnipSnip
                     "es wird vermutlich schon von einem anderen Programm (oder vom Windows-Snipping-Tool) verwendet.\n\n" +
                     "Tipp: Für die Druck-Taste in den Windows-Einstellungen unter Barrierefreiheit › Tastatur " +
                     "„Druck-Taste zum Öffnen des Bildschirmausschnitts verwenden“ deaktivieren.",
-                    "SnipSnip", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             Close();

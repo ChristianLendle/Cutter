@@ -12,7 +12,7 @@ namespace SnipSnip
     /// </summary>
     internal static class AppInfo
     {
-        public const string Name = "SnipSnip";        // ab Task 10: "Cutter"
+        public const string Name = "Cutter";
         public const string LegacyName = "SnipSnip";
         public const string TestDirVariable = "CUTTER_DATA_DIR";
 
