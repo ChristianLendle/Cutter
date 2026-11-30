@@ -58,6 +58,34 @@ namespace Cutter.Tests
             Assert.False(SettingsMigration.Run());
         }
 
+        static string[] TempFolders() =>
+            Directory.GetDirectories(Path.GetDirectoryName(AppInfo.DataDir)!, "*.migrating-*");
+
+        [Fact]
+        public void Successful_run_leaves_no_temp_folder()
+        {
+            WriteLegacy("settings.json", Json(_ => { }));
+            Assert.True(SettingsMigration.Run());
+            Assert.Empty(TempFolders());
+        }
+
+        [Fact]
+        public void Losing_the_race_keeps_the_existing_target_and_removes_the_temp_folder()
+        {
+            WriteLegacy("settings.json", Json(s => s.HotkeyVk = 0x2C));
+            WriteLegacy("uploads.json", "[]");
+            SettingsMigration.BeforeMove = () =>
+            {
+                Directory.CreateDirectory(AppInfo.DataDir);
+                File.WriteAllText(Path.Combine(AppInfo.DataDir, "marker.txt"), "andere Instanz");
+            };
+            try { Assert.False(SettingsMigration.Run()); }
+            finally { SettingsMigration.BeforeMove = null; }
+            Assert.Equal("andere Instanz", File.ReadAllText(Path.Combine(AppInfo.DataDir, "marker.txt")));
+            Assert.False(File.Exists(Path.Combine(AppInfo.DataDir, "settings.json")));
+            Assert.Empty(TempFolders());
+        }
+
         [Fact]
         public void Missing_source_does_nothing()
         {
@@ -81,6 +109,7 @@ namespace Cutter.Tests
             using (new FileStream(Path.Combine(AppInfo.LegacyDataDir, "uploads.json"), FileMode.Open, FileAccess.Read, FileShare.None))
                 Assert.False(SettingsMigration.Run());
             Assert.False(Directory.Exists(AppInfo.DataDir));
+            Assert.Empty(TempFolders());
         }
 
         [Fact]

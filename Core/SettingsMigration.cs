@@ -8,25 +8,40 @@ namespace SnipSnip
     /// <summary>Übernimmt beim ersten Start einmalig den SnipSnip-Datenordner (Einstellungen, Upload-Verlauf).</summary>
     internal static class SettingsMigration
     {
+        /// <summary>Test-Naht: wird zwischen Kopieren und Verschieben aufgerufen.</summary>
+        internal static Action? BeforeMove;
+
         /// <returns>true, wenn übernommen wurde.</returns>
         public static bool Run()
         {
-            string source = AppInfo.LegacyDataDir, target = AppInfo.DataDir;
-            if (SamePath(source, target) || Directory.Exists(target) || !Directory.Exists(source)) return false;
-
             try
             {
-                CopyDirectory(source, target);
+                string source = AppInfo.LegacyDataDir, target = AppInfo.DataDir;
+                if (SamePath(source, target) || Directory.Exists(target) || !Directory.Exists(source)) return false;
+
+                // In einen eigenen Nachbarordner kopieren und erst am Ende atomar umbenennen:
+                // gleichzeitige Starts teilen sich nie einen Zwischenstand, und der Zielordner wird nie gelöscht.
+                string temp = target.TrimEnd('\\', '/') + ".migrating-" + Guid.NewGuid().ToString("N");
+                try
+                {
+                    CopyDirectory(source, temp);
+                    BeforeMove?.Invoke();
+                    Directory.Move(temp, target); // scheitert, wenn das Ziel inzwischen existiert (anderer Prozess war schneller)
+                }
+                catch
+                {
+                    try { Directory.Delete(temp, true); } catch { } // nur den eigenen Zwischenordner; nächster Start versucht es erneut
+                    return false;
+                }
+
+                try { AdjustSettings(); } catch { /* Ordner-Anpassung ist nicht kritisch */ }
+                try { if (Autostart.IsEnabled(AppInfo.LegacyName)) Autostart.Set(true); } catch { }
+                return true;
             }
             catch
             {
-                try { Directory.Delete(target, true); } catch { } // nichts Halbes zurücklassen; nächster Start versucht es erneut
                 return false;
             }
-
-            try { AdjustSettings(); } catch { /* Ordner-Anpassung ist nicht kritisch */ }
-            try { if (Autostart.IsEnabled(AppInfo.LegacyName)) Autostart.Set(true); } catch { }
-            return true;
         }
 
         static void CopyDirectory(string from, string to)
