@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -16,7 +17,18 @@ namespace Cutter.E2E
         [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
 
+        [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
         public const uint WM_CLOSE = 0x0010;
+
+        /// <summary>
+        /// Die App ist PerMonitorV2 und arbeitet in physischen Pixeln. Läuft der Testprozess DPI-unaware,
+        /// werden GetSystemMetrics und Mauskoordinaten virtualisiert und treffen auf Mehrmonitor-/Skalierungs-Rechnern
+        /// nicht die gemeinten Bildschirmpunkte. Muss vor jeder Koordinatenabfrage laufen.
+        /// </summary>
+        [ModuleInitializer]
+        internal static void MakePerMonitorDpiAware() =>
+            SetProcessDpiAwarenessContext(new IntPtr(-4) /* DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 */);
 
         public static List<(IntPtr Hwnd, string Title)> VisibleWindows(int pid)
         {
@@ -38,6 +50,9 @@ namespace Cutter.E2E
         /// <summary>false, wenn das Fenster 2 s lang keine Nachrichten verarbeitet (hängt).</summary>
         public static bool IsResponsive(IntPtr hwnd) =>
             SendMessageTimeout(hwnd, 0 /* WM_NULL */, IntPtr.Zero, IntPtr.Zero, 0x0002 /* SMTO_ABORTIFHUNG */, 2000, out _) != IntPtr.Zero;
+
+        /// <summary>Anzahl der Monitore (SM_CMONITORS): Die App öffnet je Monitor ein eigenes Auswahl-Fenster.</summary>
+        public static int MonitorCount() => GetSystemMetrics(80);
 
         public static (int Width, int Height) PrimaryScreen() => (GetSystemMetrics(0), GetSystemMetrics(1));
     }

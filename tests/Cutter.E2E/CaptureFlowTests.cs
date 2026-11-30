@@ -23,7 +23,7 @@ namespace Cutter.E2E
             using var s = new CutterSession();
             s.Start();
             s.PressHotkey();
-            s.WaitForWindow(AppUnderTest.OverlayTitle, OverlayTimeout);
+            s.WaitForOverlay(OverlayTimeout);
             s.AssertAliveAndResponsive();
 
             Keyboard.Type(VirtualKeyShort.ESCAPE);
@@ -38,7 +38,7 @@ namespace Cutter.E2E
             using var s = new CutterSession();
             s.Start();
             s.PressHotkey();
-            s.WaitForWindow(AppUnderTest.OverlayTitle, OverlayTimeout);
+            s.WaitForOverlay(OverlayTimeout);
 
             Mouse.Click(ScreenCenter(), MouseButton.Right);
             s.WaitForNoWindow(AppUnderTest.OverlayTitle, CloseTimeout);
@@ -52,7 +52,7 @@ namespace Cutter.E2E
             using var s = new CutterSession();
             s.Start();
             s.PressHotkey();
-            s.WaitForWindow(AppUnderTest.OverlayTitle, OverlayTimeout);
+            s.WaitForOverlay(OverlayTimeout);
 
             var (w, h) = Win32.PrimaryScreen();
             var from = new Point(w / 4, h / 2 - 50);
@@ -85,7 +85,7 @@ namespace Cutter.E2E
 
             // Das Signal der zweiten Instanz startet in der ersten eine Aufnahme.
             // Schließen per Rechtsklick: Die erste Instanz hat keine Tastatureingabe erhalten und ist evtl. nicht im Vordergrund.
-            s.WaitForWindow(AppUnderTest.OverlayTitle, OverlayTimeout);
+            s.WaitForOverlay(OverlayTimeout);
             Mouse.Click(ScreenCenter(), MouseButton.Right);
             s.WaitForNoWindow(AppUnderTest.OverlayTitle, CloseTimeout);
             s.AssertNoCrash();

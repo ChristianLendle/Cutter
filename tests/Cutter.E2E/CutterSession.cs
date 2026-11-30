@@ -63,9 +63,30 @@ namespace Cutter.E2E
         public IntPtr WaitForWindow(string title, TimeSpan timeout)
         {
             IntPtr h = IntPtr.Zero;
-            Until(() => (h = Find(title)) != IntPtr.Zero, timeout, $"Fenster „{title}“ ist nicht erschienen");
+            Until(() => (h = Find(title)) != IntPtr.Zero, timeout, $"Fenster „{title}“ ist nicht erschienen. {Describe()}");
             return h;
         }
+
+        /// <summary>Zustand der Instanz für Fehlermeldungen: lebt sie noch, welche Fenster sind sichtbar?</summary>
+        string Describe()
+        {
+            try
+            {
+                Process!.Refresh();
+                if (Process.HasExited) return $"Prozess beendet (Exit-Code {Process.ExitCode}).";
+                var titles = Win32.VisibleWindows(Process.Id).Select(w => $"„{w.Title}“");
+                return "Sichtbare Fenster: [" + string.Join(", ", titles) + "].";
+            }
+            catch (Exception e) { return "Zustand unbekannt: " + e.Message; }
+        }
+
+        /// <summary>
+        /// Wartet, bis das Auswahl-Fenster auf allen Monitoren sichtbar ist. Die Fenster erscheinen nacheinander;
+        /// ein Klick, bevor das Fenster des Monitors unter der Maus steht, träfe die Anwendung darunter.
+        /// </summary>
+        public void WaitForOverlay(TimeSpan timeout) =>
+            Until(() => Win32.VisibleWindows(Process!.Id).Count(w => w.Title == AppUnderTest.OverlayTitle) >= Win32.MonitorCount(),
+                timeout, $"Auswahl-Fenster nicht auf allen {Win32.MonitorCount()} Monitoren erschienen. {Describe()}");
 
         public void WaitForNoWindow(string title, TimeSpan timeout) =>
             Until(() => Find(title) == IntPtr.Zero, timeout, $"Fenster „{title}“ ist offen geblieben");
